@@ -52,7 +52,11 @@
 .bk-ah { font-size: 18pt; margin-right: 4mm; }
 .bk-ans .nt-lead { display: none; }
 .bk-ans .nt-grid2 { grid-auto-rows: 8mm; column-gap: 5mm; }
-.bk-ans .nt-calc { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 9.5mm; column-gap: 4mm; }
+/* 計算の答えは 3 列。列の間と式・箱の間を詰めて、3 列目の箱が枠（.bk-ablock は overflow:hidden）に刈られないようにする。
+   番号と式の間は 2mm 残す（詰めると「10. 64」が「10.64」に読める） */
+.bk-ans .nt-calc { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 9.5mm; column-gap: 2.5mm; }
+.bk-ans .nt-calc .nt-q { gap: 1mm; }
+.bk-ans .nt-calc .nt-no { margin-right: 1mm; }
 .bk-ans .nt-no { font-size: 11pt; min-width: 6mm; }
 .bk-ans .nt-expr { font-size: 13pt; }
 .bk-ans .nt-box { height: 7mm; min-width: 10mm; font-size: 13pt; border-width: 0.3mm; padding: 0 1mm; }
