@@ -3,8 +3,8 @@
 //
 //   node tools/notore/book-pdf.mjs --seed 12345-67890 [--bleed] [--title "題名"] [--out book.pdf] [--shots dir --pages 1,2,3,5]
 //
-// Playwright はこのリポジトリの依存に入れていない（公開物に入らない道具）。グローバルに入れたものを NODE_PATH で読む:
-//   NODE_PATH=$(npm root -g) node tools/notore/book-pdf.mjs ...
+// Playwright はこのリポジトリの依存に入れていない（公開物に入らない道具）。NODE_PATH が在ればそこから、無ければ %LOCALAPPDATA%\yorozu-design\pw\node_modules から読む（yorozu-plans D958）:
+//   node tools/notore/book-pdf.mjs ...
 import { createRequire } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import fs from 'node:fs';
@@ -27,7 +27,7 @@ function args(argv) {
 
 export async function makeBookPdf(o) {
   let chromium;
-  try { ({ chromium } = require('playwright')); } catch (e) { throw new Error('playwright が読めません。NODE_PATH=$(npm root -g) を付けて走らせてください'); }
+  try { ({ chromium } = (process.env.NODE_PATH ? require : createRequire(path.join(process.env.LOCALAPPDATA || '', 'yorozu-design', 'pw', 'node_modules', 'x.js')))('playwright')); } catch (e) { throw new Error('playwright が読めません。NODE_PATH を付けるか、%LOCALAPPDATA%\\yorozu-design\\pw\\node_modules に入れてください'); }
   const url = pathToFileURL(path.join(ROOT, 'notore/book.html')).href + '?seed=' + encodeURIComponent(o.seed) + (o.bleed ? '&bleed=1' : '') + (o.title ? '&title=' + encodeURIComponent(o.title) : '');
   const browser = await chromium.launch();
   try {
