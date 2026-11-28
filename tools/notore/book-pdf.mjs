@@ -91,7 +91,9 @@ export async function makeBookPdf(o) {
   }
 }
 
-const FONT_OK = /^(BIZUD|NotoSans(CJK)?JP|NotoSerif(CJK)?JP|IPA)/;
+// PDF の書体名は書体ファイルの PostScript 名で、Chromium はハイフンを入れて書く（BIZ-UDPGothic・Noto-Sans-JP）。
+// ハイフンの有無と大文字小文字（Noto Sans CJK は NotoSansCJKjp）の両方を通す（Q-1356、11-28 に測った）
+const FONT_OK = /^(BIZ-?UD|Noto-?Sans-?(CJK-?)?JP|Noto-?Serif-?(CJK-?)?JP|IPA)/i;
 
 /** PDF の大きさとページ数を KDP の値と照らす。合わなければ理由の配列 */
 export function checkPdf(info, bleed, expectedPages) {
