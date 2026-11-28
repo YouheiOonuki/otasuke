@@ -40,6 +40,7 @@ export async function makeBookPdf(o) {
     await page.emulateMedia({ media: 'print' });
     await page.evaluate(() => document.fonts.ready);
     // はみ出し: ページの中の枠（.bk-in・答えの 1 日分）より中身が大きいもの
+    // 枠（.bk-in）の外に出る要素は、ページごとに全部を「ページ:要素 が枠の外（向き px）」の形で返す
     const over = await page.evaluate(() => {
       const bad = [];
       document.querySelectorAll('.bk-page').forEach((p) => {
@@ -48,11 +49,15 @@ export async function makeBookPdf(o) {
           if (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) bad.push(p.dataset.page + ':' + b.className + ' ' + b.scrollWidth + 'x' + b.scrollHeight + ' > ' + b.clientWidth + 'x' + b.clientHeight);
         });
         const inr = p.querySelector('.bk-in').getBoundingClientRect();
-        const out = [...p.querySelectorAll('.bk-in *')].find((e) => {
+        p.querySelectorAll('.bk-in *').forEach((e) => {
           const r = e.getBoundingClientRect();
-          return r.width && (r.right > inr.right + 1 || r.bottom > inr.bottom + 1 || r.left < inr.left - 1);
+          if (!r.width) return;
+          const side = [];
+          if (r.right > inr.right + 1) side.push('右 ' + (r.right - inr.right).toFixed(1) + 'px');
+          if (r.bottom > inr.bottom + 1) side.push('下 ' + (r.bottom - inr.bottom).toFixed(1) + 'px');
+          if (r.left < inr.left - 1) side.push('左 ' + (inr.left - r.left).toFixed(1) + 'px');
+          if (side.length) bad.push(p.dataset.page + ':' + e.tagName + '.' + (e.getAttribute('class') || '') + ' が枠の外（' + side.join('・') + '）');
         });
-        if (out) bad.push(p.dataset.page + ':' + out.tagName + '.' + (out.getAttribute('class') || '') + ' が枠の外');
         if (Math.abs(pr.height - p.offsetHeight) > 1) bad.push(p.dataset.page + ': 高さ');
       });
       return bad;
