@@ -54,12 +54,12 @@ node --test tests/*.test.js
 
 `notore/book.html` が、脳トレプリントの生成器（`notore/gen.js`）の関数で 100 日分の問題を作り、B5 の本の体裁に組む（扉・この本の使い方・目次 2 ページ・1 日 1 ページ・答えは 1 ページに 2 日分。154 ページ）。同じ問題番号からは同じ本になる。判型・裁ち落とし・余白・ページ数の値は `notore/book-values.js`（KDP のヘルプ、`CHECKED` つき）。表紙は作らない（オーナーが別に作る）。
 
-（Playwright は repo に入れない。NODE_PATH が在ればそこから、無ければ %LOCALAPPDATA%\yorozu-design\pw\node_modules から読む。yorozu-plans D958）
+（Playwright は repo に入れない。NODE_PATH が在ればそこから、無ければ %USERPROFILE%\.yorozu\pw\node_modules から読む。yorozu-plans D1182）
 
 ```sh
 node tools/notore/book-pdf.mjs --seed 12345-67890            # 裁ち落としなし（7.17×10.12 インチ）
 node tools/notore/book-pdf.mjs --seed 12345-67890 --bleed    # 裁ち落としあり（7.295×10.37 インチ）
-NODE_PATH="$LOCALAPPDATA/yorozu-design/pw/node_modules" node --test tests/book-pdf.test.js                            # PDF のページ数・大きさ・はみ出し・書体
+NODE_PATH="$USERPROFILE/.yorozu/pw/node_modules" node --test tests/book-pdf.test.js                            # PDF のページ数・大きさ・はみ出し・書体
 ```
 
 - Playwright（Chromium）で開いて PDF に保存し、ページ数・各ページの大きさ・はみ出し（枠より大きい中身）・埋め込みの書体を確かめる。合わなければ止まる
