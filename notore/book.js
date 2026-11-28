@@ -147,7 +147,7 @@
     // 5〜104. 1 日 1 ページ
     days.forEach(function (day) {
       pages.push({
-        cls: 'bk-prob bk-k-' + day.kind,
+        cls: 'bk-prob bk-k-' + day.kind + ' bk-lv-' + day.level,
         body: '<div class="bk-head"><span class="bk-day">' + day.day + ' 日め</span><span class="bk-kind">' + KIND_NAMES[day.kind] + '・' + LEVEL_NAMES[day.level] + '</span>' +
           '<span class="bk-date">　　月　　日</span></div><div class="bk-body">' + problemBody(day) + '</div>',
         day: day.day,

@@ -153,8 +153,12 @@ test('字の大きさ: book.css の字は 11pt 以上（KDP の最小 7pt）。�
   assert.ok(pts.length > 20);
   for (const p of pts) assert.ok(p >= 11, p + 'pt');
   assert.ok(Math.min(...pts) >= V.MIN_FONT_PT);
-  // 問題の字は 20pt 以上（計算の式・漢字）
+  // 問題の字は 20pt 以上（計算の式・漢字）。51 日めからの計算の式だけ 19.5pt（下限 18pt。箱 24mm・箱の字 20pt は保つ）
   assert.match(css, /\.bk-page \.nt-expr \{ font-size: 21pt; \}/);
+  const normal = css.match(/\.bk-prob\.bk-k-calc\.bk-lv-normal \.nt-expr \{ font-size: ([\d.]+)pt; \}/);
+  assert.ok(normal && Number(normal[1]) >= 18 && Number(normal[1]) < 21, 'ふつうの計算の式');
+  assert.match(css, /\.bk-page \.nt-box \{ height: 12mm; min-width: 24mm; font-size: 20pt; \}/);
+  assert.doesNotMatch(css, /bk-lv-normal \.nt-box/);
   assert.match(css, /\.bk-page \.nt-kanji \{ font-size: 22pt;/);
   // SVG の番号の字（gen.js は 4.94 単位 = A4 で 14pt）。本の中の縮み方で 7pt（2.47 mm）以上か
   const PT = 25.4 / 72;
