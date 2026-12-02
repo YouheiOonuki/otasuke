@@ -85,7 +85,7 @@ export async function makeBookPdf(o) {
   }
 }
 
-export const FONT_OK = /^(BIZUD|NotoSans(CJK)?JP|NotoSerif(CJK)?JP|IPA)/;
+const FONT_OK = /^(BIZUD|NotoSans(CJK)?JP|NotoSerif(CJK)?JP|IPA)/;
 
 /** PDF の大きさとページ数を KDP の値と照らす。合わなければ理由の配列 */
 export function checkPdf(info, bleed, expectedPages) {
