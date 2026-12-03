@@ -1,0 +1,18 @@
+{
+  "files": [
+    "style.css",
+    "daicho/daicho.css",
+    "honmono/honmono.css",
+    "kenshin/kenshin.css",
+    "kigo/kigo.css",
+    "notore/book.css",
+    "notore/notore.css",
+    "reizoko/reizoko.css",
+    "shakyo/shakyo.css",
+    "tejun/tejun.css",
+    "tokei/tokei.css",
+    "yasashii/yasashii.css"
+  ],
+  "alsoH1": [],
+  "before": "日めくり大時計の設定の画面で h1 を 28px に上書きしていた（D637・Q-819）"
+}
