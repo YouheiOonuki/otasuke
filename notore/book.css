@@ -1,6 +1,6 @@
 /* 脳トレの本（KDP のペーパーバック、B5）。ページの大きさと余白は book.js の pageCss が足す（裁ち落としあり/なしで変わる）
    gen.js の用紙の HTML（.nt-*、notore.css）をそのまま使い、B5 の大きさに直すところだけをここで上書きする
-   字: 問題は 20pt 以上、説明とカギは 14pt 以上、答えのページは 11pt 以上（KDP の最小は 7pt） */
+   字: 問題は 20pt 以上（51 日めからの計算の式だけ 19.5pt、下の「ふつうの計算」）、説明とカギは 14pt 以上、答えのページは 11pt 以上（KDP の最小は 7pt） */
 .bk-book { width: max-content; }
 .bk-page {
   position: relative; overflow: hidden; background: #fff; color: #000; margin: 0 0 6mm;
@@ -43,6 +43,13 @@
 .bk-page .nt-cap { font-size: 14pt; }
 .bk-prob .nt-panel { width: 150mm; height: 85.71mm; margin: 0 auto; }
 .bk-page .nt-cluecols { font-size: 14pt; line-height: 1.35; }
+/* ふつうの計算（51 日めから）は式が 2 桁と 2 桁になり、21pt のままでは空の答えの箱が枠の外に出る。
+   式の字だけを収まる一番大きい 19.5pt に下げ（下限 18pt）、間を答えのページの計算と同じ詰め方にする（20pt では 6px はみ出す）。
+   箱 24mm・箱の字 20pt・番号 13pt・式の字間は変えない（箱は手で書く所、字間 0 は「1.73 − 35」が小数に読める） */
+.bk-prob.bk-k-calc.bk-lv-normal .nt-expr { font-size: 19.5pt; }
+.bk-prob.bk-k-calc.bk-lv-normal .nt-grid2 { column-gap: 2.5mm; }
+.bk-prob.bk-k-calc.bk-lv-normal .nt-q { gap: 1mm; }
+.bk-prob.bk-k-calc.bk-lv-normal .nt-no { margin-right: 1mm; }
 
 /* 答えのページ（1 ページに 2 日分） */
 .bk-ans .bk-in { gap: 4mm; }
