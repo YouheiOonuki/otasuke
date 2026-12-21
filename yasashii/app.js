@@ -199,16 +199,17 @@
   window.addEventListener('pagehide', stopSpeak);
 
   $('go').addEventListener('click', go);
-  text.addEventListener('input', count);
+  // 写真の知らせは、写真から読んだ文が欄に在る間だけ
+  text.addEventListener('input', function () { count(); if (!text.value.trim()) $('photo-note').hidden = true; });
   $('ruby').addEventListener('change', render);
   Array.prototype.forEach.call(document.querySelectorAll('input[name="lang"]'), function (r) { r.addEventListener('change', function () { stopSpeak(); showLang(); }); });
   $('photo-btn').addEventListener('click', function () { $('photo-file').click(); });
   $('photo-file').addEventListener('change', function () { photo(this.files && this.files[0]); this.value = ''; });
   $('clear').addEventListener('click', function () { text.value = ''; count(); $('photo-note').hidden = true; text.focus(); });
-  $('sample').addEventListener('click', function () { text.value = SAMPLE; count(); });
+  $('sample').addEventListener('click', function () { text.value = SAMPLE; count(); $('photo-note').hidden = true; });
   $('paste').addEventListener('click', function () {
     if (!navigator.clipboard || !navigator.clipboard.readText) { text.focus(); return; }
-    navigator.clipboard.readText().then(function (t) { text.value = t.slice(0, MAX); count(); }).catch(function () { text.focus(); });
+    navigator.clipboard.readText().then(function (t) { text.value = t.slice(0, MAX); count(); $('photo-note').hidden = true; }).catch(function () { text.focus(); });
   });
   $('copy').addEventListener('click', function () {
     if (!last || !navigator.clipboard) return;

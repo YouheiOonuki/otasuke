@@ -18,12 +18,26 @@
     var k = max / long;
     return { w: Math.round(w * k), h: Math.round(h * k) };
   }
-  /** API の結果（文でも写真でも）→ 表示の状態。写真のときは読み取った原文（source）を欄に入れる値も返す */
+  // AI のふりがなの読み違い（「年度《げんど》」）を直す。頁の例の文に出る、読みが 1 つに決まる語だけ
+  var YOMI = {
+    '年度': 'ねんど', '令和': 'れいわ', '国民年金保険料': 'こくみんねんきんほけんりょう', '納付書': 'のうふしょ', '納付': 'のうふ', '前納': 'ぜんのう',
+    '金融機関': 'きんゆうきかん', '郵便局': 'ゆうびんきょく', '年金事務所': 'ねんきんじむしょ', '希望': 'きぼう'
+  };
+  /** 漢字の並びの全体が YOMI の語と同じで、《》の中がかなだけのときに、読みを置き換える（「今年度」「電子納付」などの長い並びには触らない） */
+  function fixYomi(s) {
+    return String(s).replace(/([一-鿿々〆ヶ]+)《[ぁ-んァ-ヶー]+》/g, function (m, kanji) {
+      return Object.prototype.hasOwnProperty.call(YOMI, kanji) ? kanji + '《' + YOMI[kanji] + '》' : m;
+    });
+  }
+  /**
+   * API の結果 → 表示の状態。typed は欄の文（写真のときは空）。API は文のときも原文（source）を返すので、写真かどうかは typed で見る。
+   * 写真のときだけ、読み取った原文を欄に入れる値（textarea）を返す。long・added は output の行と字で突き合わせるので、ふりがなは一緒に直す
+   */
   function fromResult(j, typed) {
     var source = j.source || typed || '';
     return {
-      textarea: j.source ? j.source : null, // 写真のときだけ欄を書き換える（文のときは打った文のまま）
-      last: { source: source, output: j.output, long: j.long || [], added: j.added || [], missingNumbers: j.missingNumbers || [], tr: {} }
+      textarea: !typed && j.source ? j.source : null, // 文のときは打った文のまま
+      last: { source: source, output: fixYomi(j.output), long: (j.long || []).map(fixYomi), added: (j.added || []).map(fixYomi), missingNumbers: j.missingNumbers || [], tr: {} }
     };
   }
   // 読み上げ（K165。yorozu-plans 企画書 81 の 6 章、D515）: 端末のブラウザの読み上げ（speechSynthesis）で読む。文は端末から出ない。
@@ -76,7 +90,7 @@
     return { state: state, action: null };
   }
   var SPEAK_LABEL = { idle: '🔊 読んでもらう', playing: '■ 止める' };
-  var api = { MAX_SIDE: MAX_SIDE, LANGS: LANGS, fitSize: fitSize, fromResult: fromResult, SPEAK: SPEAK, RATE: RATE, pickVoice: pickVoice, speechText: speechText, stripJaParens: stripJaParens, speechParts: speechParts, speakStep: speakStep, SPEAK_LABEL: SPEAK_LABEL };
+  var api = { MAX_SIDE: MAX_SIDE, LANGS: LANGS, fitSize: fitSize, YOMI: YOMI, fixYomi: fixYomi, fromResult: fromResult, SPEAK: SPEAK, RATE: RATE, pickVoice: pickVoice, speechText: speechText, stripJaParens: stripJaParens, speechParts: speechParts, speakStep: speakStep, SPEAK_LABEL: SPEAK_LABEL };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.YFlow = api;
 })(this);
