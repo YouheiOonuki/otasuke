@@ -45,7 +45,7 @@ test('Public Suffix List: 持ち主の単位（登録ドメイン）', () => {
 });
 
 test('公式のドメイン: 各社の値は Public Suffix List で見て登録ドメインそのもの', () => {
-  assert.equal(BRANDS.length, 20);
+  assert.equal(BRANDS.length, 21);
   const seen = new Set();
   for (const b of BRANDS) {
     assert.ok(b.id && b.name && b.domains.length, b.id);
@@ -68,6 +68,38 @@ test('公式と同じドメインは「確かめたドメインと同じ」と�
   assert.deepEqual(codes(r.links[0]), []);
   assert.equal(r.links[0].official.id, 'amazon');
   assert.match(r.links[0].infos[0].msg, /本物かどうかは、これでは分かりません/);
+});
+
+test('三井住友カードと三井住友銀行を取り違えない（Q-2235）', () => {
+  const msgs = (r) => r.links.concat(r.emails).flatMap((l) => l.points.concat(l.infos)).map((p) => p.msg).join('\n');
+  const ids = (r) => r.mentioned.map((b) => b.id);
+  // カードを名乗る文: 銀行の名前はどこにも出ない
+  const a = run('【三井住友カード】ご利用確認のお願い https://smbc-card.com.security-check.xyz/login 本日中に確認してください');
+  assert.equal(a.links[0].registrable, 'security-check.xyz');
+  assert.deepEqual(codes(a.links[0]), ['brand-in-sub', 'mention']);
+  assert.match(msgs(a), /文は 三井住友カード を名乗っていますが/);
+  assert.doesNotMatch(msgs(a), /三井住友銀行/);
+  for (const t of ['三井住友カード（SMBCグループ） https://example.com/', 'SMBCカード https://example.com/', '三井住友カード https://smbc-card-login.xyz/',
+    'https://smbc-card.com.smbc-card-login.xyz/', 'https://smbc-cord.com/']) {
+    const r = run(t);
+    assert.ok(r.links[0].points.length, t);
+    assert.match(msgs(r), /三井住友カード/, t);
+    assert.doesNotMatch(msgs(r), /三井住友銀行/, t);
+  }
+  // 公式のドメインだけ
+  const b = run('https://www.smbc-card.com/mem/index.jsp');
+  assert.deepEqual(codes(b.links[0]), []);
+  assert.equal(b.links[0].official.id, 'smbccard');
+  // 公式の案内に載っているメールの送信元。リンクのときは公式サイトとは言わない
+  const m = run('三井住友カード <info@contact.vpass.ne.jp>');
+  assert.deepEqual(codes(m.emails[0]), []);
+  assert.equal(m.emails[0].official.id, 'smbccard');
+  assert.equal(run('https://vpass.ne.jp/').links[0].official, null);
+  // 銀行は今までどおり
+  for (const t of ['三井住友銀行 https://example.com/', 'SMBC https://example.com/', '【SMBCダイレクト】 https://smbc-card.xyz/']) assert.ok(ids(run(t)).includes('smbc'), t);
+  assert.deepEqual(ids(run('三井住友銀行と三井住友カードから https://example.com/')), ['smbc', 'smbccard']);
+  assert.deepEqual(run('https://smbc-login.xyz/').links[0].lookalike.map((x) => x.id), ['smbc']);
+  assert.match(msgs(run('https://smbc.co.jp.example.com/')), /三井住友銀行 の名前がありますが/);
 });
 
 test('左側に公式の名前を入れたドメイン・名乗りとのずれ', () => {

@@ -170,9 +170,12 @@
     var links = [], emails = [], phones = [];
 
     // 名乗っている名前
+    var low = text.toLowerCase();
+    function hasAny(words) { return (words || []).some(function (w) { return low.indexOf(w.toLowerCase()) >= 0; }); }
+    function yieldOf(b) { return brands.filter(function (o) { return o.id === b.groupYield; })[0]; }
     var mentioned = brands.filter(function (b) {
-      var low = text.toLowerCase();
-      if ((b.words || []).some(function (w) { return low.indexOf(w.toLowerCase()) >= 0; })) return true;
+      if (hasAny(b.words)) return true;
+      if (hasAny(b.groupWords) && !(yieldOf(b) && hasAny(yieldOf(b).words))) return true;
       return (b.wordsRe || []).some(function (w) { return new RegExp('(^|[^A-Za-z])' + w + '([^A-Za-z]|$)').test(text); });
     });
 
@@ -257,7 +260,7 @@
 
       // 公式のドメインと同じか、似せているか
       var own = null;
-      brands.forEach(function (b) { if (b.domains.indexOf(reg) >= 0) own = b; });
+      brands.forEach(function (b) { if (b.domains.indexOf(reg) >= 0 || (kind === 'email' && (b.mailDomains || []).indexOf(reg) >= 0)) own = b; });
       if (own) {
         r.official = own;
         if (kind === 'link') info('official', own.name + ' の公式サイトとして確かめたドメイン（' + reg + '）と同じです。ただし、メールや SMS そのものが本物かどうかは、これでは分かりません。');
@@ -285,6 +288,7 @@
           }
           if (hit) hits.push({ b: b, why: hit });
         });
+        hits = hits.filter(function (h) { return !hits.some(function (o) { return o.b === yieldOf(h.b); }); });
         hits.forEach(function (h) {
           pt('lookalike', h.b.name + ' の公式サイトとして確かめたドメイン（' + h.b.domains.join('・') + '）ではありません。' + h.why + 'ドメインです。');
         });
@@ -292,17 +296,19 @@
         // 左側（サブドメイン）に公式の名前やドメインを入れている
         if (sp.sub) {
           var subLow = toUnicode(sp.sub).toLowerCase();
+          var nameInSub = function (b) {
+            return b.domains.some(function (d) { return subLow.indexOf(d.split('.')[0]) >= 0; }) ||
+              (b.tokens || []).some(function (t) { return subLow.split(/[.\-0-9]+/).indexOf(t) >= 0 || (t.length >= 5 && subLow.indexOf(t) >= 0); });
+          };
           brands.forEach(function (b) {
             if (hits.some(function (h) { return h.b === b; })) return;
-            var inSub = b.domains.some(function (d) { return subLow.indexOf(d.split('.')[0]) >= 0; }) ||
-              (b.tokens || []).some(function (t) { return subLow.split(/[.\-0-9]+/).indexOf(t) >= 0 || (t.length >= 5 && subLow.indexOf(t) >= 0); });
-            if (inSub) pt('brand-in-sub', '左側の「' + toUnicode(sp.sub) + '」に ' + b.name + ' の名前がありますが、ここは持ち主が自由に付けられる部分です。持ち主の単位は右端の ' + toUnicode(reg) + ' です。');
+            if (nameInSub(b) && !(yieldOf(b) && nameInSub(yieldOf(b)))) pt('brand-in-sub', '左側の「' + toUnicode(sp.sub) + '」に ' + b.name + ' の名前がありますが、ここは持ち主が自由に付けられる部分です。持ち主の単位は右端の ' + toUnicode(reg) + ' です。');
           });
         }
         // 名乗っている会社の公式ドメインではない
         mentioned.forEach(function (b) {
           if (b.domains.indexOf(reg) >= 0) return;
-          var already = (r.lookalike || []).indexOf(b) >= 0;
+          var already = r.lookalike.indexOf(b) >= 0 || (!hasAny(b.words) && r.lookalike.indexOf(yieldOf(b)) >= 0);
           if (!already) pt('mention', '文は ' + b.name + ' を名乗っていますが、' + (kind === 'link' ? 'リンク先' : 'このアドレス') + 'は ' + b.name + ' の公式サイトとして確かめたドメイン（' + b.domains.join('・') + '）ではありません。');
           if (b.id === 'japanpost' && (sp.suffix === 'net' || sp.suffix === 'top' || /\.(net|top)$/.test(sp.suffix))) {
             pt('jp-tld', '日本郵便は、URL に「.net」「.top」を使っていないと案内しています。このリンクは「.' + sp.suffix + '」です。');

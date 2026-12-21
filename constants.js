@@ -132,6 +132,8 @@
     // 公式のドメインは、各社・各機関の公式サイトをその日に開いて、そのドメインで本人のサイトが出ることを確かめたもの。
     // note は公式の注意喚起のページに書いてあること（書いてある社だけ）。ここに無い会社は「確かめたドメインの一覧に無い」とだけ出す
     // words: 文に出てくる名前（大文字と小文字は区別しない。wordsRe は語の区切りつきで探す短い名前）
+    // groupWords: グループの各社が使う名前。groupYield の会社を名指ししている文では、この会社を名乗ったとは数えない（綴りの一致も groupYield の会社を先に見る）
+    // mailDomains: 公式の案内に、メールの送信元としてだけ載っているドメイン
     honmono: {
       brands: [
         { id: 'nta', name: '国税庁（e-Tax）', domains: ['nta.go.jp'], words: ['国税庁', '税務署', 'e-Tax', 'eTax', 'イータックス'], tokens: ['nta', 'etax', 'e-tax', 'kokuzei'],
@@ -149,7 +151,9 @@
           note: '佐川急便は、荷物の集配について SMS（ショートメール）での案内はしていないと案内しています。',
           src: '佐川急便「佐川急便を装った迷惑メールにご注意ください」', url: 'https://www2.sagawa-exp.co.jp/whatsnew/detail/721/' },
         { id: 'mufg', name: '三菱UFJ銀行', domains: ['mufg.jp'], words: ['三菱UFJ', '三菱ＵＦＪ', 'MUFG'], tokens: ['mufg'] },
-        { id: 'smbc', name: '三井住友銀行', domains: ['smbc.co.jp'], words: ['三井住友銀行', 'SMBC'], tokens: ['smbc'] },
+        { id: 'smbc', name: '三井住友銀行', domains: ['smbc.co.jp'], words: ['三井住友銀行', 'SMBCダイレクト'], groupWords: ['SMBC'], groupYield: 'smbccard', tokens: ['smbc'] },
+        { id: 'smbccard', name: '三井住友カード', domains: ['smbc-card.com'], mailDomains: ['vpass.ne.jp'], words: ['三井住友カード', '三井住友VISA', 'SMBCカード', 'SMBC CARD', 'smbc-card'], tokens: ['smbc-card', 'smbccard'],
+          src: '三井住友カード「弊社を装った不審なメールやSMSにご注意ください」', url: 'https://www.smbc-card.com/mem/cardinfo/cardinfo4010384.jsp', checked: '2026-12-22' },
         { id: 'amazon', name: 'Amazon', domains: ['amazon.co.jp', 'amazon.com'], words: ['Amazon', 'アマゾン'], tokens: ['amazon', 'amazom', 'amzn'] },
         { id: 'rakuten', name: '楽天', domains: ['rakuten.co.jp'], words: ['楽天', 'Rakuten'], tokens: ['rakuten'],
           note: '楽天グループは、サービスによっていろいろなドメインからメールを送っていると案内しています（公式でも rakuten.co.jp ではないことがあります）。',
@@ -165,7 +169,7 @@
         { id: 'line', name: 'LINE', domains: ['line.me'], words: [], wordsRe: ['LINE'], tokens: [] },
         { id: 'yahoo', name: 'Yahoo! JAPAN', domains: ['yahoo.co.jp'], words: ['Yahoo', 'ヤフー'], tokens: ['yahoo'] },
       ],
-      source: '各社・各機関の公式サイト（nta.go.jp・e-tax.nta.go.jp・nenkin.go.jp・myna.go.jp・post.japanpost.jp・jp-bank.japanpost.jp・kuronekoyamato.co.jp・sagawa-exp.co.jp・bk.mufg.jp・smbc.co.jp・amazon.co.jp・amazon.com・rakuten.co.jp・docomo.ne.jp・au.com・kddi.com・softbank.jp・ymobile.jp・jcb.co.jp・saisoncard.co.jp・paypay.ne.jp・jp.mercari.com・apple.com・line.me・yahoo.co.jp）を開いて確かめた',
+      source: '各社・各機関の公式サイト（nta.go.jp・e-tax.nta.go.jp・nenkin.go.jp・myna.go.jp・post.japanpost.jp・jp-bank.japanpost.jp・kuronekoyamato.co.jp・sagawa-exp.co.jp・bk.mufg.jp・smbc.co.jp・smbc-card.com・amazon.co.jp・amazon.com・rakuten.co.jp・docomo.ne.jp・au.com・kddi.com・softbank.jp・ymobile.jp・jcb.co.jp・saisoncard.co.jp・paypay.ne.jp・jp.mercari.com・apple.com・line.me・yahoo.co.jp）を開いて確かめた',
       url: 'https://www.npa.go.jp/bureau/cyber/countermeasures/phishing.html',
       checked: CHECKED,
       // 画面の「確かめ方」の根拠（言い換えて 1 文ずつ使う）
