@@ -248,6 +248,15 @@
     };
   }
 
+  /**
+   * 手順カードの紙に出す中身。題・手順・電話がどれも空なら example（ひな形）を入れた写しを返し、もとの d は変えない（保存・共有は d のほうを使う）。
+   * off: 例を出さない（白紙を選んだとき・共有リンクで開いたとき）
+   */
+  function viewTejun(d, example, off) {
+    var ex = !off && !d.title && !d.steps.length && !d.helpName && !d.helpTel;
+    return { example: ex, data: ex ? normTejun({ title: example.title, steps: example.steps, layout: d.layout, credit: d.credit }) : d };
+  }
+
   function normTokei(d) {
     d = d && typeof d === 'object' ? d : {};
     return {
@@ -382,7 +391,7 @@
     WEEK: WEEK, pad2: pad2, esc: esc, parseISO: parseISO, toISO: toISO, addDays: addDays, dayRows: dayRows, reiwaYear: reiwaYear,
     kanjiNum: kanjiNum, shakyoDate: shakyoDate, clockParts: clockParts, SHAKYO_SIZES: SHAKYO_SIZES, shakyoLayout: shakyoLayout, looksLikePassword: looksLikePassword,
     encodeShare: encodeShare, decodeShare: decodeShare,
-    normShakyo: normShakyo, normReizoko: normReizoko, normDaicho: normDaicho, normTejun: normTejun, normTokei: normTokei, normNotore: normNotore, normKigo: normKigo,
+    normShakyo: normShakyo, normReizoko: normReizoko, normDaicho: normDaicho, normTejun: normTejun, viewTejun: viewTejun, normTokei: normTokei, normNotore: normNotore, normKigo: normKigo,
     normKenshin: normKenshin, normKenshinRecord: normKenshinRecord, kenshinWhen: kenshinWhen, kenshinNum: kenshinNum,
     KENSHIN_RANGE: KENSHIN_RANGE, KENSHIN_KEYS: KENSHIN_KEYS, KENSHIN_MAX_PEOPLE: KENSHIN_MAX_PEOPLE, KENSHIN_MAX_RECORDS: KENSHIN_MAX_RECORDS,
     KYUKYU_FIELDS: KYUKYU_FIELDS, TIMINGS: TIMINGS, DAICHO_KINDS: DAICHO_KINDS,

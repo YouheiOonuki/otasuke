@@ -11,6 +11,7 @@ yorozu-craft のツールの 1 つです（共通ルールは [youheioonuki.gith
 - 各ページの `<main>` の最初の段落は定型文「このページは広告なし・登録なし・入力は端末の外に出ません。」（WRITING 2 章。テストあり）
 - 字は 18px 基準、ボタンは高さ 48px 以上。印刷物は白黒・A4 縦（横長の用紙は、印刷のときに縦の紙へ 90 度回す）
 - 保存のキーは `otasuke_`（`shakyo`・`reizoko`・`daicho`・`tejun`・`tokei`・`notore`・`kigo`・`kenshin`）。`honmono/` は貼った文を保存しない（テストあり）。書き出しはすべてをまとめて 1 ファイル（`otasuke-backup-YYYYMMDD.json`）
+- `honmono/`・`kenshin/`・`tejun/` は、入力が空のとき例の出来上がりを「例」の印つきで見せる。例は欄・保存・共有・書き出しに入れない（`tests/example-open.test.js`）。`kenshin/` は印刷する紙にも出さない
 - 共有リンク（`#s=`）に名前・病気・薬・電話・写真・ID は入れない
 
 ## 機能

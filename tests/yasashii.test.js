@@ -143,3 +143,31 @@ test('使い方の 1 日の上限の数が yorozu-ai の設定と同じ。プラ
   assert.ok(guide.includes(`合わせて 1 日 ${v('DAILY_LIMIT')} 回`), `DAILY_LIMIT ${v('DAILY_LIMIT')}`);
   assert.ok(guide.includes(`写真は 1 日 ${v('PHOTO_DAILY_LIMIT')} 回`), `PHOTO_DAILY_LIMIT ${v('PHOTO_DAILY_LIMIT')}`);
 });
+
+test('ふりがな（Q-2237）: 「年度《げんど》」を ねんど に。直すのは頁の例の文に出る、読みが決まる語だけで、ほかの語のふりがなは変わらない', () => {
+  assert.equal(YFlow.fixYomi('令和《れいわ》8年度《げんど》の国民年金保険料《こくみんねんきんほけんりょう》'), '令和《れいわ》8年度《ねんど》の国民年金保険料《こくみんねんきんほけんりょう》');
+  assert.equal(Ruby.toHtml(YFlow.fixYomi('8年度《げんど》'), true), '8<ruby>年度<rt>ねんど</rt></ruby>');
+  assert.equal(YFlow.fixYomi('8年度《はちねんど》'), '8年度《ねんど》', '数字の読みは「年度」の上に付けない');
+  // 長い並び・ほかの語・かなでない《》は触らない
+  const keep = '今年度《こんねんど》、電子納付《でんしのうふ》、年《ねん》4月《がつ》、度《ど》、来年度《らいねんど》、前納《先に払う》、送《おく》る';
+  assert.equal(YFlow.fixYomi(keep), keep);
+  const app = read('yasashii/app.js');
+  const sample = /var SAMPLE = '([^']+)'/.exec(app)[1];
+  for (const [w, y] of Object.entries(YFlow.YOMI)) {
+    assert.ok(sample.includes(w), w + ' は例の文の語');
+    assert.match(y, /^[ぁ-ん]+$/);
+    assert.equal(YFlow.fixYomi(w + '《' + y + '》'), w + '《' + y + '》');
+  }
+  // ⚠ を付ける文（long・added）は、直した後も output の行と同じ字
+  const r = YFlow.fromResult({ ok: true, source: 'x', output: '8年度《げんど》です。\nはい。', long: ['8年度《げんど》です。'], added: ['8年度《げんど》です。'] }, 'x');
+  assert.deepEqual([r.last.long[0], r.last.added[0]], [r.last.output.split('\n')[0], r.last.output.split('\n')[0]]);
+});
+
+test('写真の知らせ（Q-2237）: API は文のときも source を返す。文のときは写真として扱わない', () => {
+  const j = { ok: true, source: '令和8年度の納付書', output: '令和《れいわ》8年度《ねんど》' };
+  assert.equal(YFlow.fromResult(j, '令和8年度の納付書').textarea, null);
+  assert.equal(YFlow.fromResult(j, '').textarea, '令和8年度の納付書');
+  const app = read('yasashii/app.js');
+  assert.match(app, /if \(s\.textarea !== null\) \{[^}]*\$\('photo-note'\)\.hidden = false; \}/);
+  assert.equal((app.match(/\$\('photo-note'\)\.hidden = false/g) || []).length, 1, '出す所は写真の 1 か所だけ');
+});

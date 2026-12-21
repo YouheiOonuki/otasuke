@@ -12,6 +12,8 @@
 .tz .help { margin-top: 4mm; border: 1mm solid #000; border-radius: 3mm; padding: 3mm 4mm; font-size: var(--t, 24pt); font-weight: 700; line-height: 1.35; }
 .tz .help small { display: block; font-size: 0.55em; font-weight: 400; }
 .tz .help .line { display: inline-block; min-width: 50mm; border-bottom: 0.4mm solid #000; }
+/* 例の印（紙の上の余白。見本にも印刷にも出る） */
+.is-example .tz::before { content: '例'; position: absolute; right: 0; top: -7.6mm; border: 0.4mm solid #c0392b; border-radius: 1mm; padding: 0.3mm 2.5mm; font-size: 14pt; font-weight: 700; line-height: 1.2; color: #c0392b; background: #fff; }
 .half { position: absolute; left: 0; right: 0; height: 148.5mm; }
 .half + .half { top: 148.5mm; border-top: 0.3mm dashed #000; }
 .half .tz { top: 8mm; bottom: 8mm; }

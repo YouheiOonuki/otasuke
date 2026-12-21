@@ -12,6 +12,7 @@
   var selWhen = null;   // 図の上で選んだ回（保存しない。null ＝ いちばん新しい回）
 
   function person() { return data.people[data.cur]; }
+  function shown() { return K.viewOf(data).person; }   // 画面のグラフに出す人（だれの記録も無いときは例）。紙・一覧・保存・書き出しは person() と data だけを使う
   function personName(p, i) { return p.name || (i + 1) + '人目'; }
   function save() { O.store.set(KEY, data); }
 
@@ -174,7 +175,7 @@
     return rs.some(function (r) { return r.when === selWhen; }) ? selWhen : rs[rs.length - 1].when;
   }
   function renderCharts() {
-    var p = person(), years = K.yearRange(p);
+    var v = K.viewOf(data), p = v.person, years = K.yearRange(p);
     var html = '', empty = [], pick = pickedWhen(p);
     V.ITEMS.forEach(function (it) {
       var c = chartData(p, it);
@@ -186,15 +187,15 @@
         '<p class="kcap">' + caption(it, c.lines) + '</p></figure>';
     });
     $('charts').innerHTML = html;
+    $('charts').classList.toggle('is-example', v.example);
     $('pick-when').textContent = pick ? K.whenLabel(pick) : '';
     var n = p.records.length;
     $('result-sum').textContent = n ? personName(p, data.cur) + ': ' + n + ' 回分（' + years[0] + '〜' + years[1] + '年）' :
       'まだ記録がありません。「結果を入れる」を押して、結果票の数字を入れてください。';
     $('legend').innerHTML = n ? '線の見方: ' + lineSwatch('guide') + '保健指導判定値　' + lineSwatch('refer') + '受診勧奨判定値　' + lineSwatch('strat') + '内臓脂肪蓄積のリスク判定（資料の名前のまま）。白抜きの点は随時の採血。' : '';
     $('empty-items').textContent = n && empty.length ? '記録のない項目: ' + empty.join('・') : '';
-    $('print').hidden = !n;
-    $('open-entry').hidden = !!n;
-    $('sample').hidden = data.people.some(function (q) { return q.records.length; });
+    $('print').hidden = !n || v.example;
+    $('open-entry').hidden = !!n && !v.example;
     renderSheet();
   }
 
@@ -213,13 +214,13 @@
     var x = (e.clientX - r.left) * Number(sv.getAttribute('data-w')) / r.width;
     var x0 = Number(sv.getAttribute('data-x0')), x1 = Number(sv.getAttribute('data-x1'));
     var t = x0 + (x - Number(sv.getAttribute('data-pl'))) / Number(sv.getAttribute('data-pw')) * (x1 - x0);
-    var w = K.nearestWhen(person().records, t);
+    var w = K.nearestWhen(shown().records, t);
     if (w) pickWhen(w, sv.getAttribute('data-k'));
   });
   $('charts').addEventListener('keydown', function (e) {
     var sv = e.target.closest && e.target.closest('svg.kchart[data-k]');
     if (!sv || e.altKey || e.ctrlKey || e.metaKey) return;
-    var rs = person().records, cur = pickedWhen(person()), i = -1;
+    var p = shown(), rs = p.records, cur = pickedWhen(p), i = -1;
     rs.forEach(function (r, j) { if (r.when === cur) i = j; });
     var to = e.key === 'ArrowLeft' ? i - 1 : e.key === 'ArrowRight' ? i + 1 : e.key === 'Home' ? 0 : e.key === 'End' ? rs.length - 1 : null;
     if (to === null || !rs.length) return;
@@ -266,28 +267,6 @@
     if (resetForm) { $('e-year').value = ''; $('e-month').value = ''; fillForm(null); updateMode(); $('e-msg').textContent = ''; }
     window.yzUsed?.();
   }
-
-  // --- 例（架空の数字）を入れる ---
-  $('sample').addEventListener('click', function () {
-    var ex = { name: '例（架空の数字）', sex: 'f', records: [] };
-    var rows = [
-      ['2019-06', 154.2, 52.1, 78.0, 124, 76, 92, 5.5, 128, 66, 98, 21, 17, 24, 72.4, 4.6],
-      ['2020-06', 154.0, 53.0, 79.5, 128, 78, 95, 5.6, 134, 64, 112, 22, 19, 26, 70.8, 4.8],
-      ['2021-07', 153.8, 54.2, 81.0, 131, 80, 98, 5.7, 141, 61, 126, 24, 22, 29, 69.5, 5.0],
-      ['2022-06', 153.7, 54.8, 82.5, 136, 83, 101, 5.8, 146, 60, 138, 25, 24, 31, 67.9, 5.1],
-      ['2023-06', 153.5, 55.6, 83.0, 138, 84, 104, 5.9, 139, 62, 131, 23, 21, 30, 66.2, 5.2],
-      ['2024-06', 153.4, 55.1, 82.0, 133, 82, 99, 5.8, 132, 63, 120, 22, 20, 28, 65.0, 5.0],
-    ];
-    rows.forEach(function (r, i) {
-      var v = {};
-      INPUT_ITEMS.forEach(function (it, j) { v[it.key] = r[j + 1]; });
-      ex.records.push({ when: r[0], random: i === 2, v: v });
-    });
-    var only = data.people.length === 1 && !data.people[0].name && !data.people[0].records.length;
-    if (only) data.people = [ex]; else data.people.push(ex);
-    data = Calc.normKenshin({ people: data.people, cur: data.people.length - 1 });
-    save(); renderAll(true);
-  });
 
   $('open-entry').addEventListener('click', function () {
     $('opt-entry').open = true;

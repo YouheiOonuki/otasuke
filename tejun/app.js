@@ -10,6 +10,7 @@
   var MAX = 6, BLANK_LINES = 5, PHOTO_PX = 640;
   var data = Calc.normTejun(O.store.get(KEY) || {});
   var sharedView = false;
+  var blank = false;   // ひな形の「白紙」を選んだ（例を出さず、手で書く空のカードにする。保存しない）
 
   function radio(name) { var e = form.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ''; }
 
@@ -80,7 +81,7 @@
   });
 
   // --- 用紙 ---
-  function card(scale) {
+  function card(data, scale) {
     var steps = data.steps.length ? data.steps : [];
     var rows = steps.length ? steps : new Array(BLANK_LINES).fill(0).map(function () { return { text: '', photo: '' }; });
     var anyPhoto = rows.some(function (s) { return s.photo; });
@@ -97,9 +98,11 @@
       }).join('') + '</ol>' + help + '</div>';
   }
   function render() {
-    var inner = data.layout === 'a5' ? '<div class="half">' + card(0.7) + '</div><div class="half">' + card(0.7) + '</div>' : card(1);
+    var v = Calc.viewTejun(data, C.steps.templates.line, blank || sharedView), d = v.data;
+    var inner = d.layout === 'a5' ? '<div class="half">' + card(d, 0.7) + '</div><div class="half">' + card(d, 0.7) + '</div>' : card(d, 1);
     $('sheets').innerHTML = '<div class="sheet">' + inner + (data.credit ? O.credit() : '') + '</div>';
-    $('pages-note').textContent = 'A4 縦 1 枚';
+    $('sheets').classList.toggle('is-example', v.example);
+    $('pages-note').textContent = (v.example ? '例・' : '') + 'A4 縦 1 枚';
     O.fitPreview($('wrap'));
     var nPhoto = data.steps.filter(function (s) { return s.photo; }).length;
     window.YorozuScreen.detailsSummary({
@@ -112,10 +115,11 @@
   function save() { return sharedView ? true : O.store.set(KEY, data); }
 
   $('tpl').addEventListener('change', function () {
-    var t = C.steps.templates[this.value];
+    var key = this.value, t = C.steps.templates[key];
     this.value = '';
     if (!t) return;
     if ((data.title || data.steps.length) && !window.confirm('題と手順を、ひな形で置き換えます。よろしいですか？')) return;
+    blank = key === 'blank';
     data.title = t.title;
     data.steps = t.steps.map(function (s) { return { text: s, photo: '' }; });
     sharedView = false;
@@ -139,7 +143,7 @@
   render();
   O.watchPreview($('wrap'));
   O.printSetup({ button: 'print' });
-  O.shareSetup({ button: 'share', msg: 'share-msg', note: '電話番号と写真は入っていません。', get: function () {
+  O.shareSetup({ button: 'share', msg: 'share-msg', get note() { return Calc.viewTejun(data, C.steps.templates.line, blank || sharedView).example ? '例は入っていません。' : '電話番号と写真は入っていません。'; }, get: function () {
     return { t: 'tejun', title: data.title, steps: data.steps.map(function (s) { return s.text; }), layout: data.layout };
   } });
   O.backupSetup({

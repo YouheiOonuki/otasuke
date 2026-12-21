@@ -370,7 +370,17 @@
     return { links: links, emails: emails, phones: phones, mentioned: mentioned, notes: notes, points: points };
   }
 
-  var API = { punyDecode: punyDecode, toUnicode: toUnicode, toAscii: toAscii, Psl: Psl, skeleton: skeleton, lev: lev, analyze: analyze, SHORTENERS: SHORTENERS };
+  // 欄が空のときに見せる例（架空。example は例示用に予約されたドメイン）
+  var EXAMPLE = '【ヤマト運輸】お荷物をお届けにあがりましたが不在のため持ち帰りました。下記よりご確認ください。\n' +
+    'https://kuronekoyamato.co.jp.redelivery.example.com/check\n' +
+    'お問い合わせ: https://xn--mazon-3ve.com/ または bit.ly/3xYz0';
+  /** 読み解く文。欄が空なら例（欄には書き込まない） */
+  function viewOf(text) {
+    var ex = !String(text || '').trim();
+    return { example: ex, text: ex ? EXAMPLE : text };
+  }
+
+  var API = { EXAMPLE: EXAMPLE, viewOf: viewOf, punyDecode: punyDecode, toUnicode: toUnicode, toAscii: toAscii, Psl: Psl, skeleton: skeleton, lev: lev, analyze: analyze, SHORTENERS: SHORTENERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Honmono = API;
 })(this);
