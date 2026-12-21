@@ -45,10 +45,14 @@ test('Public Suffix List: 持ち主の単位（登録ドメイン）', () => {
 });
 
 test('公式のドメイン: 各社の値は Public Suffix List で見て登録ドメインそのもの', () => {
-  assert.equal(BRANDS.length, 21);
+  assert.equal(BRANDS.length, 40);
   const seen = new Set();
   for (const b of BRANDS) {
-    assert.ok(b.id && b.name && b.domains.length, b.id);
+    assert.ok(b.id && b.name && (b.domains.length || b.hosts.length), b.id);
+    for (const p of b.parents || []) assert.ok(BRANDS.some((o) => o.id === p), b.id + ' の parents ' + p);
+    if (b.parents) { assert.match(b.url, /^https:\/\//, b.id); assert.ok(b.src, b.id); assert.match(b.checked, /^\d{4}-\d{2}-\d{2}$/, b.id); }
+    // 登録ドメインを分け合うホスト名は、その登録ドメインを持つ parents がある
+    for (const h of b.hosts || []) assert.ok(BRANDS.some((o) => b.parents.includes(o.id) && o.domains.includes(psl.split(h).registrable)), h);
     for (const d of b.domains) {
       assert.equal(psl.split(d).registrable, d, b.id + ' ' + d);
       assert.ok(!seen.has(d), d); seen.add(d);
@@ -58,7 +62,7 @@ test('公式のドメイン: 各社の値は Public Suffix List で見て登録�
   // 使い方ページの一覧と数がそろっている
   const guide = fs.readFileSync(path.join(ROOT, 'honmono/guide.html'), 'utf8');
   assert.match(guide, new RegExp('確かめた ' + BRANDS.length + ' 社・機関'));
-  for (const b of BRANDS) for (const d of b.domains) assert.ok(guide.includes(d), 'guide に ' + d + ' が無い');
+  for (const b of BRANDS) for (const d of b.domains.concat(b.hosts || [])) assert.ok(guide.includes(d), 'guide に ' + d + ' が無い');
   assert.ok(guide.includes(PSL_DATA.version), 'guide の PSL の版');
 });
 
@@ -100,6 +104,79 @@ test('三井住友カードと三井住友銀行を取り違えない（Q-2235�
   assert.deepEqual(ids(run('三井住友銀行と三井住友カードから https://example.com/')), ['smbc', 'smbccard']);
   assert.deepEqual(run('https://smbc-login.xyz/').links[0].lookalike.map((x) => x.id), ['smbc']);
   assert.match(msgs(run('https://smbc.co.jp.example.com/')), /三井住友銀行 の名前がありますが/);
+});
+
+// [id, 文の名前, 本物の URL, 似せたドメイン（登録ドメインの側に名前）]。どれも parents の会社の名前は出ない
+const SIBLINGS = [
+  ['mufgbank', '三菱UFJ銀行', 'https://www.bk.mufg.jp/', null],
+  ['nicos', '三菱UFJニコス', 'https://www.cr.mufg.jp/', null],
+  ['mufgtrust', '三菱UFJ信託銀行', 'https://www.tr.mufg.jp/', null],
+  ['mufgsc', '三菱UFJモルガン・スタンレー証券', 'https://www.sc.mufg.jp/', null],
+  ['esmart', '三菱UFJ eスマート証券', 'https://kabu.com/', ['kabu.top']],
+  ['smbcnikko', 'SMBC日興証券', 'https://www.smbcnikko.co.jp/', ['smbcnikko.top', 'smbcnikko-login.xyz', 'smbcnlkko.com']],
+  ['smbctrust', 'SMBC信託銀行', 'https://www.smbctb.co.jp/', ['smbctb.top', 'smbctb-login.xyz']],
+  ['smbccf', 'SMBCコンシューマーファイナンス', 'https://www.smbc-cf.com/', ['smbc-cf.top', 'smbc-cf-login.xyz']],
+  ['rakutencard', '楽天カード', 'https://www.rakuten-card.co.jp/', ['rakuten-card.top', 'rakuten-card-login.xyz', 'rakuten-cord.com', 'rakutencard.xyz']],
+  ['rakutenbank', '楽天銀行', 'https://www.rakuten-bank.co.jp/', ['rakuten-bank.top', 'rakuten-bank-login.xyz', 'rakuten-bamk.com']],
+  ['rakutensec', '楽天証券', 'https://www.rakuten-sec.co.jp/', ['rakuten-sec.top', 'rakuten-sec-login.xyz', 'rakuten-sec1.com']],
+  ['rakutenlife', '楽天生命', 'https://www.rakuten-life.co.jp/', ['rakuten-life.top', 'rakuten-life-login.xyz', 'rakuten-1ife.com']],
+  ['paypaycard', 'PayPayカード', 'https://www.paypay-card.co.jp/', ['paypay-card.top', 'paypay-card-login.xyz', 'paypay-cord.com']],
+  ['paypaybank', 'PayPay銀行', 'https://www.paypay-bank.co.jp/', ['paypay-bank.top', 'paypay-bank-login.xyz']],
+  ['paypaysec', 'PayPay証券', 'https://www.paypay-sec.co.jp/', ['paypay-sec.top', 'paypay-sec-login.xyz']],
+  ['jibunbank', 'auじぶん銀行', 'https://www.jibunbank.co.jp/', ['jibunbank.top', 'jibunbank-login.xyz', 'jibunbamk.com']],
+  ['aupaycard', 'au PAY カード', 'https://www.kddi-fs.com/', ['kddi-fs.top', 'kddi-fs-login.xyz']],
+  ['saisonam', 'セゾン投信', 'https://www.saison-am.co.jp/', ['saison-am.top', 'saison-am-login.xyz']],
+  ['applehikkoshi', 'アップル引越センター', 'https://www.apple-hikkoshi.co.jp/', ['apple-hikkoshi.top', 'apple-hikkoshi-login.xyz', 'apple-hikoshi.com']],
+];
+test('名前の一部が同じ会社: 本物は自分の名前で出て、似せた綴りは会社ごとに知らせる（Q-2235）', () => {
+  assert.deepEqual(BRANDS.filter((b) => b.parents && b.id !== 'smbccard').map((b) => b.id).sort(), SIBLINGS.map((s) => s[0]).sort());
+  for (const [id, word, real, fakes] of SIBLINGS) {
+    const b = BRANDS.find((o) => o.id === id);
+    // 本物のドメイン
+    const own = run(word + ' ' + real);
+    assert.deepEqual(codes(own.links[0]), [], real);
+    assert.equal(own.links[0].official.id, id, real);
+    assert.ok(own.links[0].infos[0].msg.startsWith(b.name + ' の公式サイト'), real);
+    for (const d of b.domains) assert.equal(run('https://www.' + d + '/').links[0].official.id, id, d);
+    // 名指しした文
+    const m = run('【' + word + '】ご確認ください https://example.com/');
+    assert.deepEqual(m.mentioned.map((x) => x.id), [id], word);
+    assert.deepEqual(codes(m.links[0]), ['mention'], word);
+    // 似せた綴り
+    for (const f of fakes || []) {
+      const l = run('https://' + f + '/').links[0];
+      assert.ok(codes(l).includes('lookalike'), f);
+      assert.deepEqual(l.lookalike.map((x) => x.id), [id], f);
+      assert.equal(l.official, null, f);
+    }
+    // 左側に本物のドメインを入れたもの
+    const host = new URL(real).host;
+    for (const f of [host + '.example.com', host + '.security-check.xyz']) {
+      const l = run('https://' + f + '/').links[0];
+      assert.ok(codes(l).includes('brand-in-sub'), f);
+      assert.ok(l.points[0].msg.includes('に ' + b.name + ' の名前があります'), f + ' ' + l.points[0].msg);
+    }
+  }
+});
+
+test('名前の一部が同じ会社: もとの会社の知らせは減らない（Q-2235）', () => {
+  const look = (h) => run('https://' + h + '/').links[0].lookalike.map((x) => x.id);
+  for (const [h, id] of [['rakuten-login.xyz', 'rakuten'], ['rakuten-security.xyz', 'rakuten'], ['rakuten-sms.top', 'rakuten'], ['paypay-login.top', 'paypay'], ['paypay-security.top', 'paypay'],
+    ['mufg-login.xyz', 'mufg'], ['mufg-card.top', 'mufg'], ['smbc-id.top', 'smbc'], ['saison-id.com', 'saison'], ['kddi-login.xyz', 'au'], ['apple-login.xyz', 'apple']]) {
+    assert.deepEqual(look(h), [id], h);
+  }
+  for (const [t, id] of [['楽天', 'rakuten'], ['PayPay', 'paypay'], ['三菱UFJ', 'mufg'], ['セゾン', 'saison'], ['Apple ID', 'apple'], ['アップル', 'apple'], ['au', 'au'], ['KDDI', 'au'], ['SMBC', 'smbc']]) {
+    const r = run(t + ' からのお知らせ https://example.com/');
+    assert.deepEqual(r.mentioned.map((b) => b.id), [id], t);
+    assert.deepEqual(codes(r.links[0]), ['mention'], t);
+  }
+  // 似せた綴りが別の会社のものでも、文で名乗っている会社とのずれは知らせる
+  assert.deepEqual(codes(run('楽天 https://rakuten-card.top/').links[0]), ['lookalike', 'mention']);
+  // mufg.jp の下でも、確かめたホスト名でなければグループの名前で出す
+  assert.equal(run('https://www.mufg.jp/').links[0].official.id, 'mufg');
+  assert.equal(run('https://xbk.mufg.jp/').links[0].official.id, 'mufg');
+  // 楽天グループの案内は、楽天カードなどの文にも出す
+  assert.deepEqual(run('楽天カード https://example.com/').notes.map((b) => b.id), ['rakuten']);
 });
 
 test('左側に公式の名前を入れたドメイン・名乗りとのずれ', () => {

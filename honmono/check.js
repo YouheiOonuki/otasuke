@@ -118,6 +118,13 @@
     t = t.normalize('NFD').replace(/[̀-ͯ]/g, '');
     return t.replace(/0/g, 'o').replace(/1/g, 'l').replace(/i/g, 'l').replace(/rn/g, 'm').replace(/vv/g, 'w');
   }
+  /** t が s の中に、語の区切り（. - 数字・端）つきであるか */
+  function bounded(s, t) {
+    for (var i = s.indexOf(t); i >= 0; i = s.indexOf(t, i + 1)) {
+      if (!/[^.\-0-9]/.test(s.charAt(i - 1) + s.charAt(i + t.length))) return true;
+    }
+    return false;
+  }
   function lev(a, b) {
     if (Math.abs(a.length - b.length) > 3) return 99;
     var prev = [], cur, i, j;
@@ -170,14 +177,25 @@
     var links = [], emails = [], phones = [];
 
     // 名乗っている名前
-    var low = text.toLowerCase();
-    function hasAny(words) { return (words || []).some(function (w) { return low.indexOf(w.toLowerCase()) >= 0; }); }
-    function yieldOf(b) { return brands.filter(function (o) { return o.id === b.groupYield; })[0]; }
+    // prose は URL・メールアドレスを除いた文。名前の一部が同じ会社（childrenOf）を文で名指ししていれば、groupWords では数えない。
+    // 名指しが URL の中だけなら、その綴りを除いた残りに groupWords があるかを見る
+    var prose = text.replace(URL_RE, ' ').replace(EMAIL_RE, ' ').replace(BARE_RE, '$1 ');
+    function hasAny(s, words) { var low = s.toLowerCase(); return (words || []).some(function (w) { return low.indexOf(w.toLowerCase()) >= 0; }); }
+    function hasRe(s, res) { return (res || []).some(function (w) { return new RegExp('(^|[^A-Za-z])' + w + '([^A-Za-z]|$)').test(s); }); }
+    function childrenOf(b) { return brands.filter(function (o) { return (o.parents || []).indexOf(b.id) >= 0; }); }
+    function without(s, list) {
+      list.forEach(function (o) {
+        (o.words || []).forEach(function (w) { s = s.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' '); });
+      });
+      return s;
+    }
+    function hasGroup(b, s) { return hasAny(s, b.groupWords) || hasRe(s, b.groupWordsRe); }
     var mentioned = brands.filter(function (b) {
-      if (hasAny(b.words)) return true;
-      if (hasAny(b.groupWords) && !(yieldOf(b) && hasAny(yieldOf(b).words))) return true;
-      return (b.wordsRe || []).some(function (w) { return new RegExp('(^|[^A-Za-z])' + w + '([^A-Za-z]|$)').test(text); });
+      if (hasAny(text, b.words) || hasRe(text, b.wordsRe)) return true;
+      var kids = childrenOf(b);
+      return !kids.some(function (o) { return hasAny(prose, o.words); }) && hasGroup(b, without(text, kids));
     });
+    function inProse(b) { return hasAny(prose, b.words) || hasRe(prose, b.wordsRe) || hasGroup(b, prose); }
 
     function addLink(host, extra) {
       var ascii = toAscii(host);
@@ -259,36 +277,53 @@
       if (extra.scheme === 'http') info('http', '「http:」で始まり、通信が暗号化されません（「https:」や鍵マークがあっても、本物とは限りません）。');
 
       // 公式のドメインと同じか、似せているか
-      var own = null;
+      var own = null, ownDomain = reg;
       brands.forEach(function (b) { if (b.domains.indexOf(reg) >= 0 || (kind === 'email' && (b.mailDomains || []).indexOf(reg) >= 0)) own = b; });
+      brands.forEach(function (b) {   // 登録ドメインを分け合っている会社は、ホスト名で見分ける
+        (b.hosts || []).forEach(function (h) { if (ascii === h || ascii.slice(-h.length - 1) === '.' + h) { own = b; ownDomain = h; } });
+      });
       if (own) {
         r.official = own;
-        if (kind === 'link') info('official', own.name + ' の公式サイトとして確かめたドメイン（' + reg + '）と同じです。ただし、メールや SMS そのものが本物かどうかは、これでは分かりません。');
+        if (kind === 'link') info('official', own.name + ' の公式サイトとして確かめたドメイン（' + ownDomain + '）と同じです。ただし、メールや SMS そのものが本物かどうかは、これでは分かりません。');
         else info('official-email', own.name + ' の公式のドメインと同じ表示です。ただし、送信元の名前やアドレスは簡単に偽装できます。');
       } else {
         var skR = skeleton(regUni), hits = [];
         brands.forEach(function (b) {
-          var hit = null;
+          var hit = null, near = 0;   // near: 字ちがいで当たったときの、ちがう字数
           b.domains.forEach(function (d) {
             var dsp = psl.split(d), lab = d.slice(0, d.length - dsp.suffix.length - 1), skO = skeleton(lab);
             if (hit) return;
             if (skR === skO) hit = regUni === lab ? '終わりの部分（.' + sp.suffix + '）だけがちがう' : '綴りを似せている（' + regUni + '）';
             else {
               var lim = lab.length >= 8 ? 2 : lab.length >= 5 ? 1 : 0;
-              if (lim && lev(skR, skO) <= lim) hit = '1〜2 字ちがい（' + regUni + ' と ' + lab + '）';
+              var n = lim ? lev(skR, skO) : 99;
+              if (n <= lim) {
+                hit = '1〜2 字ちがい（' + regUni + ' と ' + lab + '）';
+                // parents と同じ名前の部分を除いた残りが短いのに字がちがうものは、この会社に似せたとは言えない（rakuten-sms と rakuten-sec）
+                brands.forEach(function (p) {
+                  if ((b.parents || []).indexOf(p.id) < 0) return;
+                  p.tokens.forEach(function (t) { if (lab.indexOf(t) === 0 && n > Math.floor((lab.length - t.length - 1) / 4)) near = n; });
+                });
+              }
             }
           });
-          if (!hit) {
+          if (!hit || near) {
             var toks = skR.split(/[-0-9]+/).filter(Boolean);
             (b.tokens || []).forEach(function (t) {
-              if (hit) return;
+              if (hit && !near) return;
               var st = skeleton(t);
-              if (toks.indexOf(st) >= 0 || (t.length >= 5 && skR.indexOf(st) >= 0)) hit = '名前「' + t + '」' + (regUni.toLowerCase().indexOf(t) >= 0 ? 'を含む' : 'に似た綴りを含む');
+              if (toks.indexOf(st) >= 0 || (b.bounded ? bounded(skR, st) || bounded(regUni.toLowerCase(), t) : t.length >= 5 && skR.indexOf(st) >= 0)) {
+                hit = '名前「' + t + '」' + (regUni.toLowerCase().indexOf(t) >= 0 ? 'を含む' : 'に似た綴りを含む');
+                near = 0;
+              }
             });
           }
-          if (hit) hits.push({ b: b, why: hit });
+          if (hit) hits.push({ b: b, why: hit, weak: near > 0 && !hasAny(prose, b.words) });
         });
-        hits = hits.filter(function (h) { return !hits.some(function (o) { return o.b === yieldOf(h.b); }); });
+        // 名前の一部が同じ会社どうしは、片方だけにする
+        var isParent = function (p, b) { return (b.parents || []).indexOf(p.id) >= 0; };
+        hits = hits.filter(function (h) { return !(h.weak && hits.some(function (o) { return isParent(o.b, h.b); })); });
+        hits = hits.filter(function (h) { return !hits.some(function (o) { return isParent(h.b, o.b); }); });
         hits.forEach(function (h) {
           pt('lookalike', h.b.name + ' の公式サイトとして確かめたドメイン（' + h.b.domains.join('・') + '）ではありません。' + h.why + 'ドメインです。');
         });
@@ -297,19 +332,21 @@
         if (sp.sub) {
           var subLow = toUnicode(sp.sub).toLowerCase();
           var nameInSub = function (b) {
+            if ((b.hosts || []).some(function (h) { return bounded(subLow, h); })) return true;
+            if (b.bounded) return b.domains.concat(b.tokens).some(function (t) { return bounded(subLow, t); });
             return b.domains.some(function (d) { return subLow.indexOf(d.split('.')[0]) >= 0; }) ||
               (b.tokens || []).some(function (t) { return subLow.split(/[.\-0-9]+/).indexOf(t) >= 0 || (t.length >= 5 && subLow.indexOf(t) >= 0); });
           };
           brands.forEach(function (b) {
             if (hits.some(function (h) { return h.b === b; })) return;
-            if (nameInSub(b) && !(yieldOf(b) && nameInSub(yieldOf(b)))) pt('brand-in-sub', '左側の「' + toUnicode(sp.sub) + '」に ' + b.name + ' の名前がありますが、ここは持ち主が自由に付けられる部分です。持ち主の単位は右端の ' + toUnicode(reg) + ' です。');
+            if (nameInSub(b) && !childrenOf(b).some(nameInSub)) pt('brand-in-sub', '左側の「' + toUnicode(sp.sub) + '」に ' + b.name + ' の名前がありますが、ここは持ち主が自由に付けられる部分です。持ち主の単位は右端の ' + toUnicode(reg) + ' です。');
           });
         }
         // 名乗っている会社の公式ドメインではない
         mentioned.forEach(function (b) {
           if (b.domains.indexOf(reg) >= 0) return;
-          var already = r.lookalike.indexOf(b) >= 0 || (!hasAny(b.words) && r.lookalike.indexOf(yieldOf(b)) >= 0);
-          if (!already) pt('mention', '文は ' + b.name + ' を名乗っていますが、' + (kind === 'link' ? 'リンク先' : 'このアドレス') + 'は ' + b.name + ' の公式サイトとして確かめたドメイン（' + b.domains.join('・') + '）ではありません。');
+          var already = r.lookalike.indexOf(b) >= 0 || (!inProse(b) && childrenOf(b).some(function (o) { return r.lookalike.indexOf(o) >= 0; }));
+          if (!already) pt('mention', '文は ' + b.name + ' を名乗っていますが、' + (kind === 'link' ? 'リンク先' : 'このアドレス') + 'は ' + b.name + ' の公式サイトとして確かめたドメイン（' + (b.hosts || b.domains).join('・') + '）ではありません。');
           if (b.id === 'japanpost' && (sp.suffix === 'net' || sp.suffix === 'top' || /\.(net|top)$/.test(sp.suffix))) {
             pt('jp-tld', '日本郵便は、URL に「.net」「.top」を使っていないと案内しています。このリンクは「.' + sp.suffix + '」です。');
           }
@@ -321,7 +358,10 @@
 
     // 公式が案内していること（名乗っている会社と、似せられている会社）
     var noteIds = Object.create(null), notes = [];
-    function addNote(b) { if (b && b.note && !noteIds[b.id]) { noteIds[b.id] = 1; notes.push(b); } }
+    function addNote(b) {
+      if (b && b.noteOf) b = brands.filter(function (o) { return o.id === b.noteOf; })[0];
+      if (b && b.note && !noteIds[b.id]) { noteIds[b.id] = 1; notes.push(b); }
+    }
     mentioned.forEach(addNote);
     links.concat(emails).forEach(function (l) { (l.lookalike || []).forEach(addNote); if (l.official) addNote(l.official); });
 
