@@ -18,6 +18,8 @@
 .ktitle { font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4rem; }
 .ktitle .klast { margin-left: auto; font-weight: normal; font-size: 0.92rem; color: var(--muted); }
 .ktitle .klast b { color: var(--text); font-size: 1.1rem; }
+/* 例の印（1 つずつの図に付ける） */
+.is-example .ktitle::before { content: '例'; padding: 0 var(--sp-2); border: 1px solid var(--error); border-radius: var(--radius); font-size: 0.85rem; line-height: 1.5; color: var(--error); }
 .unit { font-size: 0.85rem; color: var(--muted); font-weight: normal; }
 .kchart { display: block; width: 100%; height: auto; }
 .kcap { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
@@ -59,7 +61,7 @@ table.rec { border-collapse: collapse; font-size: 0.92rem; width: 100%; }
 table.rec th, table.rec td { border-bottom: 1px solid var(--border); padding: 0.35rem 0.4rem; text-align: right; white-space: nowrap; }
 table.rec th:first-child, table.rec td:first-child { text-align: left; }
 table.rec .btn { min-height: 44px; padding: var(--sp-1) var(--sp-3); font-size: 0.95rem; }
-#open-entry { font-size: 1.25rem; min-height: 60px; padding: var(--sp-3) var(--sp-6); }   /* 主の操作（印刷）と並ぶ大きな押し場所 */
+#open-entry { margin: var(--sp-2) 0; font-size: 1.25rem; min-height: 60px; padding: var(--sp-3) var(--sp-6); }   /* 主の操作（印刷）と並ぶ大きな押し場所 */
 
 /* 印刷する紙（A4 縦 1 枚。見本は common.js が幅に合わせて縮める） */
 .kenshin-sheet .pin { position: absolute; left: 9mm; right: 9mm; top: 8mm; bottom: 9mm; display: flex; flex-direction: column; }

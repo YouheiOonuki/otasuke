@@ -346,10 +346,32 @@
     return Calc.normKenshin(d);
   }
 
+  // だれの記録も無いときに、画面のグラフで見せる例（架空の数字）。列は、受けた年月と CSV_KEYS の順
+  var EXAMPLE_ROWS = [
+    ['2019-06', 154.2, 52.1, 78.0, 124, 76, 92, 5.5, 128, 66, 98, 21, 17, 24, 72.4, 4.6],
+    ['2020-06', 154.0, 53.0, 79.5, 128, 78, 95, 5.6, 134, 64, 112, 22, 19, 26, 70.8, 4.8],
+    ['2021-07', 153.8, 54.2, 81.0, 131, 80, 98, 5.7, 141, 61, 126, 24, 22, 29, 69.5, 5.0],
+    ['2022-06', 153.7, 54.8, 82.5, 136, 83, 101, 5.8, 146, 60, 138, 25, 24, 31, 67.9, 5.1],
+    ['2023-06', 153.5, 55.6, 83.0, 138, 84, 104, 5.9, 139, 62, 131, 23, 21, 30, 66.2, 5.2],
+    ['2024-06', 153.4, 55.1, 82.0, 133, 82, 99, 5.8, 132, 63, 120, 22, 20, 28, 65.0, 5.0],
+  ];
+  function examplePerson() {
+    return Calc.normKenshin({ people: [{ name: '例（架空の数字）', sex: 'f', records: EXAMPLE_ROWS.map(function (r, i) {
+      var v = {};
+      CSV_KEYS.forEach(function (k, j) { v[k] = r[j + 1]; });
+      return { when: r[0], random: i === 2, v: v };
+    }) }] }).people[0];
+  }
+  /** 画面のグラフに出す人。だれの記録も無ければ例。もとの data は変えない（保存・紙・書き出しは data のほうを使う） */
+  function viewOf(data) {
+    var ex = !data.people.some(function (p) { return p.records.length; });
+    return { example: ex, person: ex ? examplePerson() : data.people[data.cur] };
+  }
+
   var api = {
     bmi: bmi, whenT: whenT, whenLabel: whenLabel, series: series, lineText: lineText, linesFor: linesFor, yearRange: yearRange, niceTicks: niceTicks,
     chartSVG: chartSVG, nearestWhen: nearestWhen, fmt: fmt, buildCSV: buildCSV, parseCSV: parseCSV, parseCSVRows: parseCSVRows, parseWhen: parseWhen, mergeImport: mergeImport,
-    CSV_HEAD: CSV_HEAD, CSV_KEYS: CSV_KEYS, itemOf: itemOf, esc: esc,
+    CSV_HEAD: CSV_HEAD, CSV_KEYS: CSV_KEYS, itemOf: itemOf, esc: esc, viewOf: viewOf,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KenshinCalc = api;

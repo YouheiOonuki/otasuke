@@ -9,11 +9,6 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-  // 例（架空。example は例示用に予約されたドメイン）
-  var SAMPLE = '【ヤマト運輸】お荷物をお届けにあがりましたが不在のため持ち帰りました。下記よりご確認ください。\n' +
-    'https://kuronekoyamato.co.jp.redelivery.example.com/check\n' +
-    'お問い合わせ: https://xn--mazon-3ve.com/ または bit.ly/3xYz0';
-
   // ホスト名を「左の部分（薄く）＋持ち主の単位（太く）」で見せる
   function hostHtml(l) {
     if (!l.registrableShown) return '<span class="reg">' + esc(l.hostShown) + '</span>';
@@ -30,10 +25,7 @@
     return h + '</li>';
   }
 
-  function render() {
-    var text = $('text').value;
-    var out = $('out');
-    if (!text.trim()) { out.innerHTML = '<p class="small">文を貼ると、ここに確認すべき点が出ます。この画面は「安全」とは判定しません。</p>'; return; }
+  function resultHtml(text) {
     var r = H.analyze(text, C.honmono.brands, psl);
     var h = '';
     var n = r.links.length;
@@ -54,14 +46,21 @@
         return '<li><strong>' + esc(b.name) + '</strong>: ' + esc(b.note) + '<br><a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.src) + '</a></li>';
       }).join('') + '</ul>';
     }
-    out.innerHTML = h;
-    window.yzUsed?.();
+    return h;
+  }
+
+  function render() {
+    var v = H.viewOf($('text').value);
+    // 欄が空のときの例は、読み上げの知らせ（aria-live）にしない
+    $('result').setAttribute('aria-live', v.example ? 'off' : 'polite');
+    $('out').innerHTML = (v.example ? '<p class="small">この画面は「安全」とは判定しません。</p><p class="ex-src"><span class="ex-tag">例</span>' + esc(v.text) + '</p>' : '') + resultHtml(v.text);
+    if (!v.example) window.yzUsed?.();
   }
 
   var timer = 0;
   $('text').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(render, 150); });
   $('clear').addEventListener('click', function () { $('text').value = ''; render(); $('text').focus(); });
-  $('sample').addEventListener('click', function () { $('text').value = SAMPLE; render(); });
+  $('sample').addEventListener('click', function () { $('text').value = H.EXAMPLE; render(); });
   var paste = $('paste');
   if (navigator.clipboard && navigator.clipboard.readText) {
     paste.addEventListener('click', function () {

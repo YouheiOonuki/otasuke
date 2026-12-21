@@ -144,6 +144,8 @@ textarea { min-height: 5.5rem; max-width: 100%; padding-block: var(--sp-2); }
 .faq dt { font-weight: 700; margin-top: var(--sp-4); }
 .faq dt::before { content: 'Q. '; color: var(--accent); }
 .faq dd { font-size: 0.98rem; color: var(--muted); padding: var(--sp-1) 0 var(--sp-2) 1.2rem; border-bottom: 1px solid var(--border); }
+/* 開いた時点に見せる例の印 */
+.ex-tag { display: inline-block; margin-right: var(--sp-2); padding: 0 var(--sp-2); border: 1px solid var(--error); border-radius: var(--radius); font-size: 0.9rem; font-weight: 700; line-height: 1.5; color: var(--error); }
 .small { font-size: 0.9rem; color: var(--muted); margin-top: var(--sp-2); }
 .src { font-size: 0.85rem; color: var(--muted); word-break: break-all; }
 
