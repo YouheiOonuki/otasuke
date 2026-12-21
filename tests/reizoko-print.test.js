@@ -124,3 +124,14 @@ test('流れる紙の枚数を画面の「A4 縦 n 枚」に使い、ほかの�
   assert.match(js, /'A4 縦 ' \+ paperCount\(boxes\) \+ ' 枚'/);
   assert.match(js, /querySelectorAll\('\.pz > table tr, \.pz > \.kq-last'\)/);
 });
+
+// Q-2258: 見出しと一覧の「n 種類」は、画面で選べる紙の種類の数
+test('「冷蔵庫に貼る紙 n 種類」の n は、画面で選べる種類の数と同じ', () => {
+  const kinds = [...read('reizoko/index.html').matchAll(/name="kind" value="(\w+)"/g)].length;
+  assert.ok(kinds > 0);
+  for (const f of ['index.html', 'print/index.html', 'reizoko/index.html', 'reizoko/app.js', 'README.md']) {
+    const ns = [...read(f).matchAll(/冷蔵庫に貼る紙 (\d+) (枚|種類)/g)];
+    assert.ok(ns.length > 0, f + ' に数が無い');
+    for (const n of ns) assert.equal(n[1] + n[2], kinds + '種類', f);
+  }
+});
