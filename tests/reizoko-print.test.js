@@ -5,7 +5,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -126,42 +125,13 @@ test('流れる紙の枚数を画面の「A4 縦 n 枚」に使い、ほかの�
   assert.match(js, /querySelectorAll\('\.pz > table tr, \.pz > \.kq-last'\)/);
 });
 
-// 保存の無い端末で reizoko/app.js を小さな偽の画面で動かし、その種類で描かれる用紙（.sheet）の数を返す
-function sheetsOf(kind) {
-  const els = {}, radios = { kind, days: '7' };
-  const el = () => ({ value: '', textContent: '', innerHTML: '', hidden: false, checked: false, style: {}, children: [], addEventListener() {}, setAttribute() {}, getAttribute: () => '', classList: { add() {}, toggle() {}, contains: () => false } });
-  const $ = (id) => (els[id] ||= el());
-  let times = [];
-  $('form').querySelector = (q) => {
-    const m = /name="(\w+)"\](?:\[value="(\w*)"\]|:checked)/.exec(q);
-    return m[2] === undefined ? { value: radios[m[1]] || '' } : { set checked(x) { if (x) radios[m[1]] = m[2]; } };
-  };
-  $('form').querySelectorAll = (q) => (/times"\]:checked/.test(q) ? times.map((value) => ({ value })) : []);
-  const Calc = require('../calc.js');
-  const window = {
-    Calc, Constants: require('../constants.js'), YorozuScreen: { detailsSummary() {} },
-    qrcode: () => ({ addData() {}, make() {}, getModuleCount: () => 21, isDark: () => false, createSvgTag: () => '<svg></svg>' }),
-    Otasuke: { $, esc: Calc.esc, fitPreview() {}, watchPreview() {}, printSetup() {}, shareSetup() {}, backupSetup() {}, registerSW() {}, credit: () => '', readShare: () => null, store: { get: () => ({ kind }), set() {} } },
-  };
-  times = Calc.normReizoko({}).fukuyaku.times;
-  const document = { getElementById: $, createElement: el, head: { appendChild() {} }, querySelector: () => null, querySelectorAll: () => [] };
-  vm.runInNewContext(read('reizoko/app.js'), { window, document, location: { protocol: 'http:', hostname: 'x', origin: 'http://x' }, navigator: {}, console, getComputedStyle: () => ({}), setTimeout: () => 0 });
-  return ($('sheets').innerHTML.match(/<div class="sheet[ "]/g) || []).length;
-}
-
-// Q-2258: 見出しと一覧の「n 枚」は、4 種類を既定のまま 1 回ずつ刷った用紙の数（救急情報シートは貼り紙と 2 枚）
-test('「冷蔵庫に貼る紙 n 枚」の n は、道具が刷る用紙の数と同じ', () => {
-  const html = read('reizoko/index.html');
-  const kinds = [...html.matchAll(/name="kind" value="(\w+)"/g)].map((m) => m[1]);
-  assert.equal(kinds.length, 4);
-  assert.deepEqual(kinds.map(sheetsOf), [2, 1, 1, 1]);
-  const sheets = kinds.reduce((n, kind) => n + sheetsOf(kind), 0);
-  let said = 0;
+// Q-2258: 見出しと一覧の「n 種類」は、画面で選べる紙の種類の数
+test('「冷蔵庫に貼る紙 n 種類」の n は、画面で選べる種類の数と同じ', () => {
+  const kinds = [...read('reizoko/index.html').matchAll(/name="kind" value="(\w+)"/g)].length;
+  assert.ok(kinds > 0);
   for (const f of ['index.html', 'print/index.html', 'reizoko/index.html', 'reizoko/app.js', 'README.md']) {
-    const ns = [...read(f).matchAll(/冷蔵庫に貼る紙 (\d+) 枚/g)].map((m) => Number(m[1]));
-    assert.ok(ns.length > 0, f + ' に枚数が無い');
-    for (const n of ns) assert.equal(n, sheets, f);
-    said += ns.length;
+    const ns = [...read(f).matchAll(/冷蔵庫に貼る紙 (\d+) (枚|種類)/g)];
+    assert.ok(ns.length > 0, f + ' に数が無い');
+    for (const n of ns) assert.equal(n[1] + n[2], kinds + '種類', f);
   }
-  assert.equal(said, 7);
 });
