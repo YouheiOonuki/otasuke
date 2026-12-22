@@ -12,20 +12,34 @@ test('dayRows: 開始日から n 日（月末・うるう年をまたぐ）、�
   assert.equal(Calc.parseISO('2026-02-30'), null);
 });
 
-test('服薬カレンダーの 1 か月: はじめの日からその月の末日まで。日付が手書きなら 31 行。週の選び方と、前に残した設定は同じ', () => {
+test('服薬カレンダーの 1 か月: はじめの日から次の月の同じ日の前の日まで（1 日からなら月末まで）。日付が手書きなら 31 行。週の選び方と、前に残した設定は同じ', () => {
   const span = (s) => { const r = Calc.dayRows(s, Calc.rowCount(s, 'month')); return [r.length, r[0].iso, r[r.length - 1].iso]; };
   assert.deepEqual(span('2027-02-01'), [28, '2027-02-01', '2027-02-28']);
   assert.deepEqual(span('2028-02-01'), [29, '2028-02-01', '2028-02-29']);
   assert.deepEqual(span('2027-04-01'), [30, '2027-04-01', '2027-04-30']);
   assert.deepEqual(span('2027-01-01'), [31, '2027-01-01', '2027-01-31']);
-  assert.deepEqual(span('2026-12-22'), [10, '2026-12-22', '2026-12-31']);
-  assert.deepEqual(span('2027-01-31'), [1, '2027-01-31', '2027-01-31']);
+  assert.deepEqual(span('2026-12-28'), [31, '2026-12-28', '2027-01-27']);   // 年をまたぐ
+  assert.deepEqual(span('2027-01-15'), [31, '2027-01-15', '2027-02-14']);
+  assert.deepEqual(span('2027-02-15'), [28, '2027-02-15', '2027-03-14']);
+  // 次の月に同じ日が無い
+  assert.deepEqual(span('2027-01-29'), [31, '2027-01-29', '2027-02-28']);
+  assert.deepEqual(span('2027-01-31'), [29, '2027-01-31', '2027-02-28']);
+  assert.deepEqual(span('2028-01-31'), [30, '2028-01-31', '2028-02-29']);
+  assert.deepEqual(span('2027-03-31'), [31, '2027-03-31', '2027-04-30']);
+  // どの日から始めても 28〜31 行（紙 1 枚に入る行の数で、数行だけの紙にならない）
+  for (let i = 0, d = Calc.parseISO('2026-01-01'); i < 366 * 3; i++) {
+    const n = Calc.rowCount(Calc.toISO(Calc.addDays(d, i)), 'month');
+    assert.ok(n >= 28 && n <= 31, Calc.toISO(Calc.addDays(d, i)) + ' が ' + n + ' 行');
+  }
   assert.equal(Calc.dayRows('', Calc.rowCount('', 'month')).length, 31);
   for (const d of [7, 14, 28]) {
     assert.equal(Calc.rowCount('2027-01-15', d), d);
     for (const v of [d, String(d)]) assert.equal(Calc.normReizoko({ fukuyaku: { days: v } }).fukuyaku.days, d);
   }
   assert.equal(Calc.normReizoko({ fukuyaku: { days: 'month' } }).fukuyaku.days, 'month');
+  assert.equal(Calc.normReizoko({}).fukuyaku.days, 7);   // 何も残っていない端末は 1 週間
+  const kept = { start: '2026-12-28', days: 'month', times: ['morning', 'bed'], memo: '食後' };
+  assert.deepEqual(Calc.normReizoko({ kind: 'fukuyaku', fukuyaku: kept }).fukuyaku, kept);   // 前に残した選びと日付は替えない
   assert.equal(Calc.normReizoko({ ketsuatsu: { days: 'month' } }).ketsuatsu.days, 14);
 });
 
