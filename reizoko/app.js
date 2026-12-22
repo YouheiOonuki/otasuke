@@ -116,7 +116,7 @@
     var f = d.fukuyaku;
     var rows = Calc.dayRows(f.start, Calc.rowCount(f.start, f.days));
     var tableH = 297 - 24 - 38;                 // 見出し・名前・メモの分を引いた高さ（mm）
-    var rh = tableH / Math.max(rows.length + 1, 8);   // 行が 7 より少ない月末でも、1 週間の時より高くしない
+    var rh = tableH / (rows.length + 1);
     var fs = Math.max(11, Math.min(24, rh * 0.95));
     var times = Calc.TIMINGS.filter(function (t) { return f.times.indexOf(t) >= 0; });
     var html = '<div class="pz"><h2>おくすりカレンダー</h2>' + who(d) +

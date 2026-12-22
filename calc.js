@@ -37,11 +37,16 @@
     return out;
   }
 
-  /** 服薬カレンダーの行の数。'month' は、はじめの日からその月の末日まで（日付が手書きなら 31 行） */
+  /**
+   * 服薬カレンダーの行の数。'month' は、はじめの日から次の月の同じ日の前の日まで（28〜31 行。1 日からなら、その月の末日まで）。
+   * 次の月に同じ日が無ければ（1/31 など）次の月の末日まで。日付が手書きなら 31 行
+   */
   function rowCount(startISO, days) {
     if (days !== 'month') return days;
     var s = parseISO(startISO);
-    return s ? new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate() - s.getDate() + 1 : 31;
+    if (!s) return 31;
+    var len = new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate(), next = new Date(s.getFullYear(), s.getMonth() + 2, 0).getDate();
+    return len - s.getDate() + 1 + Math.min(s.getDate() - 1, next);
   }
 
   /** 和暦の年（令和だけ。令和より前は null）。reiwaStart は constants.js の reiwa.start */
