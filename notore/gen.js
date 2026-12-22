@@ -249,7 +249,7 @@
   }
 
   // ---------------------------------------------------------------
-  // かなクロスワード（語をます目に交差させて置く。偶然できる 2 字以上の並びは作らない）
+  // かなクロスワード（語をます目に交差させて置く。偶然できる 2 字以上の並びと、字のますに囲まれた空きは作らない）
   // ---------------------------------------------------------------
   var CROSS = {
     easy: { size: 6, target: 6, minLen: 2, maxLen: 4, cell: 21 },
@@ -297,6 +297,13 @@
       var maxX = Math.max.apply(null, cands.map(function (x) { return x.o.cross; }));
       var top = cands.filter(function (x) { return x.o.cross === maxX; });
       var pickd = rng.pick(top);
+      // 字のますに囲まれた空きができる置き方は使わない（紙では字を書くますに見える）。残りから選び直す
+      while (pickd && makesEnclosed(grid, N, pickd)) {
+        cands.splice(cands.indexOf(pickd), 1);
+        top.splice(top.indexOf(pickd), 1);
+        pickd = rng.pick(top.length ? top : cands);
+      }
+      if (!pickd) break;
       put(grid, pickd.w[0], pickd.o.r, pickd.o.c, pickd.o.dir);
       placed.push({ word: pickd.w[0], clue: pickd.w[1], r: pickd.o.r, c: pickd.o.c, dir: pickd.o.dir });
       used[pickd.w[0]] = true;
@@ -338,6 +345,21 @@
       }
     }
     return out;
+  }
+  /** その置き方をすると、上下左右をたどって盤の外へ出られない空きができるか */
+  function makesEnclosed(grid, N, cand) {
+    var o = cand.o, L = Array.from(cand.w[0]).length, seen = {}, count = 0, stack = [[-1, -1]];
+    function filled(r, c) {
+      return at(grid, N, r, c) || (o.dir ? c === o.c && r >= o.r && r < o.r + L : r === o.r && c >= o.c && c < o.c + L);
+    }
+    while (stack.length) {
+      var p = stack.pop(), r = p[0], c = p[1], k = r + ',' + c;
+      if (r < -1 || c < -1 || r > N || c > N || seen[k] || filled(r, c)) continue;
+      seen[k] = true; count++;
+      stack.push([r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]);
+    }
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if (filled(y, x)) count++;
+    return count < (N + 2) * (N + 2);
   }
   /** 使っている範囲だけに縮め、番号を振る（左上から、ヨコかタテの語の始まりのマスに） */
   function finishCross(g) {
