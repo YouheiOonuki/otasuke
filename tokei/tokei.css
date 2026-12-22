@@ -94,6 +94,10 @@ body.light { background: #fff; color: #000; }
   text-align: center; font-weight: 700; line-height: 1.1; white-space: nowrap;
 }
 .c-date { margin-bottom: 0.15em; }
+/* 年と「月」「日」の比は clock.js の YEAR・UNIT と同じ（字の幅の見積もりに使う） */
+.c-year { font-size: 0.4em; margin-right: 0.2em; }
+.narrow .c-year { display: block; margin-right: 0; }
+.narrow .c-unit { font-size: 0.6em; }
 .c-week { margin-bottom: 0.1em; }
 body.dark .c-week { color: #ffe066; }       /* 曜日は目立つ色（黒地で 15:1 以上） */
 body.light .c-week { color: #7a1f00; }

@@ -79,19 +79,29 @@
   function fit() {
     var W = window.innerWidth, H = window.innerHeight;
     var p = Calc.clockParts(new Date(), { h24: opt.h24, wareki: opt.wareki, reiwaStart: C.reiwa.start });
-    var dateText = p.year + ' ' + p.date;
     // 1 文字の幅を、全角 ≒ 1.0em・数字 ≒ 0.6em で見積もる
     function em(s) { var n = 0; for (var i = 0; i < s.length; i++) n += /[0-9: ]/.test(s.charAt(i)) ? 0.6 : 1.0; return n; }
     // 縦長の画面では「午前・午後」を時刻の上の行に分け、時刻を大きくする
     var narrow = W < H * 0.9;
     $('clock').className = narrow ? 'clock narrow' : 'clock';
     var timeEm = em(p.time) + (p.ampm && !narrow ? 0.42 * 2 + 0.2 : 0) + (opt.seconds ? 0.3 * 2 + 0.2 : 0);
+    // 月日は曜日と同じ高さまで。年は小さく、横長では月日の左、縦長では月日の上の行。縦長は「月」「日」を小さくして数字を大きくする
+    // （YEAR・UNIT の比は tokei.css の .c-year・.narrow .c-unit と同じ）
+    var YEAR = 0.4, UNIT = 0.6;
+    var dateEm = narrow ? em(p.date) - 2 * (1 - UNIT) : em(p.date) + (em(p.year) + 0.5) * YEAR;
     var tSize = Math.min(H * (narrow ? 0.30 : 0.40), W * 0.92 / timeEm);
-    var dSize = Math.min(H * 0.13, W * 0.92 / em(dateText));
+    var dSize = Math.min(H * 0.20, W * 0.92 / dateEm);
     var wSize = Math.min(H * 0.20, W * 0.92 / em(p.week));
-    $('c-time').parentNode.style.fontSize = Math.floor(tSize) + 'px';
-    $('c-date').style.fontSize = Math.floor(dSize) + 'px';
-    $('c-week').style.fontSize = Math.floor(wSize) + 'px';
+    // 縦に入る大きさまで、3 つを同じ割合で縮める。時刻が右下の「設定」に横で届く時は、その上で終わらせる
+    // 高さの内訳は tokei.css の行の高さ 1.1 と下の余白（日付 0.15・曜日 0.1）、縦長の年の行と午前・午後の行（0.4）
+    var total = dSize * (1.25 + (narrow ? YEAR * 1.1 : 0)) + wSize * 1.2 + tSize * (1.1 + (narrow && p.ampm ? 0.48 : 0));
+    var GEAR_W = 90, GEAR_H = 62;   // 「設定」のボタンと画面の端までの幅・高さ（px）
+    var above = (H - 2 * GEAR_H) / (total - 0.2 * tSize);          // 数字の下端が「設定」の上に来る割合（行の下の空きは字の約 0.1）
+    var beside = (W - 2 * GEAR_W) / (tSize * timeEm);              // 時刻が「設定」の左で終わる割合
+    var k = Math.min(1, H * 0.94 / total, Math.max(above, beside));
+    $('c-time').parentNode.style.fontSize = Math.floor(tSize * k) + 'px';
+    $('c-date').style.fontSize = Math.floor(dSize * k) + 'px';
+    $('c-week').style.fontSize = Math.floor(wSize * k) + 'px';
   }
   function tick() {
     var d = new Date();
@@ -99,7 +109,7 @@
     var key = p.year + p.date + p.week + p.ampm + p.time + (opt.seconds ? p.sec : '');
     if (key !== last) {
       last = key;
-      $('c-date').textContent = p.year + ' ' + p.date;
+      $('c-date').innerHTML = '<span class="c-year">' + p.year + ' </span>' + p.date.replace(/[月日]/g, '<span class="c-unit">$&</span>');
       $('c-week').textContent = p.week;
       $('c-ampm').textContent = p.ampm;
       $('c-time').textContent = p.time;
