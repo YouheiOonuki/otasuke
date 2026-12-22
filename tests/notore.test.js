@@ -159,6 +159,37 @@ test('かなクロスワード: 語の数・ます目の並びは置いた語だ
   }
 });
 
+/** 上下左右をたどって盤の外へ出られない空き（字のますに囲まれた空き）の [行, 列] */
+function enclosed(cw) {
+  const ch = (y, x) => (cw.cells[y] || [])[x] || '';
+  const seen = new Set(), stack = [[-1, -1]];
+  while (stack.length) {
+    const [y, x] = stack.pop(), k = y + ',' + x;
+    if (y < -1 || x < -1 || y > cw.h || x > cw.w || seen.has(k) || ch(y, x)) continue;
+    seen.add(k);
+    stack.push([y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]);
+  }
+  const out = [];
+  for (let y = 0; y < cw.h; y++) for (let x = 0; x < cw.w; x++) if (!ch(y, x) && !seen.has(y + ',' + x)) out.push([y, x]);
+  return out;
+}
+
+test('かなクロスワード: 字のますに囲まれた空きが無い（3 段階×300 の種、前の枚の語を避けた 2 枚目も）', () => {
+  assert.deepEqual(enclosed({ w: 3, h: 3, cells: [['あ', 'い', 'う'], ['え', '', 'お'], ['', 'か', '']] }), [[1, 1]]);
+  for (const lv of LEVELS) {
+    for (let i = 0; i < 300; i++) {
+      const s = (i * 2654435761) >>> 0;
+      const first = G.crossword(lv, G.makeRng(s, 400), KANA, {});
+      const avoid = Object.fromEntries(first.across.concat(first.down).map((w) => [w.word, true]));
+      const second = G.crossword(lv, G.makeRng(s, 401), KANA, avoid);
+      for (const cw of [first, second]) {
+        assert.deepEqual(enclosed(cw), [], lv + ' ' + G.seedLabel(s));
+        assert.ok(cw.across.length + cw.down.length >= G.CROSS[lv].target - 1, lv + ' ' + G.seedLabel(s));
+      }
+    }
+  }
+});
+
 test('間違い探し: ちがいは決めた数だけ・ちがう場所はそこだけ・同じ種で同じ', () => {
   for (const lv of LEVELS) {
     const M = G.MACHIGAI[lv];
