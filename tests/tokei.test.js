@@ -21,7 +21,7 @@ function el(id) {
 }
 
 // now: 開いた時の時刻（Date）。store: localStorage の中身
-function open(now, store) {
+function open(now, store, size) {
   const els = {};
   IDS.forEach((id) => { els[id] = el(id); });
   const themes = ['dark', 'light'].map((v) => Object.assign(el('theme-' + v), { value: v, name: 'theme' }));
@@ -44,7 +44,7 @@ function open(now, store) {
     querySelectorAll: () => inputs,
     addEventListener() {},
   };
-  const win = { Constants: C, Calc, innerWidth: 1280, innerHeight: 800, addEventListener() {} };
+  const win = { Constants: C, Calc, innerWidth: (size || [1280, 800])[0], innerHeight: (size || [1280, 800])[1], addEventListener() {} };
   const ctx = {
     window: win, document: doc, Date: FakeDate, Math, JSON, String, Number,
     navigator: { wakeLock: { request: () => { locks.push(1); return { then() {} }; } } },
@@ -60,6 +60,8 @@ function open(now, store) {
   };
 }
 
+const dateText = (s) => s.els['c-date'].innerHTML.replace(/<[^>]+>/g, '');
+
 test('開いた時から時計が出る（設定の箱は閉じ、押す数 0）', () => {
   const s = open(new Date(2026, 10, 18, 9, 30, 0), {});
   assert.equal(s.els.setup.hidden, true);
@@ -67,7 +69,7 @@ test('開いた時から時計が出る（設定の箱は閉じ、押す数 0）
   assert.equal(s.els['c-time'].textContent, '9:30');
   assert.equal(s.els['c-ampm'].textContent, '午前');
   assert.equal(s.els['c-week'].textContent, '水曜日');
-  assert.equal(s.els['c-date'].textContent, '2026年 11月18日');
+  assert.equal(dateText(s), '2026年 11月18日');
 });
 
 test('分の変わり目で字が変わる（9:59 → 10:00、11 月 18 日 23:59 → 19 日 0:00）', () => {
@@ -82,7 +84,7 @@ test('分の変わり目で字が変わる（9:59 → 10:00、11 月 18 日 23:5
   assert.equal(n.els['c-ampm'].textContent, '午前');
   assert.equal(n.els['c-time'].textContent, '0:00');
   assert.equal(n.els['c-week'].textContent, '木曜日');
-  assert.equal(n.els['c-date'].textContent, '2026年 11月19日');
+  assert.equal(dateText(n), '2026年 11月19日');
 });
 
 test('設定を変えて開き直すと、同じ設定で時計が出る（保存の形は otasuke_tokei のまま）', () => {
@@ -124,4 +126,22 @@ test('「設定」のボタン（.gear）の薄さは 0.6 以上（字と地の�
   assert.ok(m, '.gear に opacity が無い');
   assert.ok(Number(m[1]) >= 0.6, `.gear の opacity が ${m[1]}`);
   assert.match(css, /\.gear:focus,\s*\.gear:hover\s*\{\s*opacity:\s*1;\s*\}/);
+});
+
+// Q-2378: 部屋の向こうから日付が読める大きさ。月日の字は曜日の 0.8 倍以上で、年は月日より小さい
+test('日付の字は曜日とほぼ同じ大きさ。縦の合計は画面の高さに入る（横長・縦長、秒・令和・24 時間）', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../tokei/tokei.css'), 'utf8');
+  const px = (e) => parseInt(e.style.fontSize, 10);
+  for (const size of [[375, 667], [375, 812], [390, 844], [768, 1024], [1024, 768], [1280, 800], [812, 375]]) {
+    for (const o of [{}, { seconds: true, wareki: true }, { seconds: true, wareki: true, h24: true }]) {
+      const s = open(new Date(2026, 11, 22, 22, 58, 58), { otasuke_tokei: JSON.stringify(o) }, size);
+      const date = px(s.els['c-date']), week = px(s.els['c-week']), time = px(s.els['c-time'].parentNode);
+      const at = size.join('x') + ' ' + JSON.stringify(o) + ` 日付 ${date}・曜日 ${week}・時刻 ${time}`;
+      assert.ok(date >= week * 0.8 && date <= week * 1.05, at);
+      assert.ok((date + week + time) * 1.1 <= size[1], at);
+    }
+  }
+  assert.match(css, /\.c-year \{ font-size: 0\.4em;/);        // clock.js の YEAR
+  assert.match(css, /\.narrow \.c-unit \{ font-size: 0\.6em;/);   // clock.js の UNIT
+  assert.match(SRC, /YEAR = 0\.4, UNIT = 0\.6/);
 });
