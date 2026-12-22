@@ -37,6 +37,13 @@
     return out;
   }
 
+  /** 服薬カレンダーの行の数。'month' は、はじめの日からその月の末日まで（日付が手書きなら 31 行） */
+  function rowCount(startISO, days) {
+    if (days !== 'month') return days;
+    var s = parseISO(startISO);
+    return s ? new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate() - s.getDate() + 1 : 31;
+  }
+
   /** 和暦の年（令和だけ。令和より前は null）。reiwaStart は constants.js の reiwa.start */
   function reiwaYear(d, reiwaStart) {
     var s = parseISO(reiwaStart);
@@ -209,7 +216,7 @@
       name: str(d.name, 30),
       kyukyu: kk,
       signCard: bool(d.signCard, true),
-      fukuyaku: { start: parseISO(f.start) ? f.start : '', days: pick(Number(f.days), [7, 14, 28], 7), times: times.length ? times : ['morning'], memo: str(f.memo, 60) },
+      fukuyaku: { start: parseISO(f.start) ? f.start : '', days: f.days === 'month' ? 'month' : pick(Number(f.days), [7, 14, 28], 7), times: times.length ? times : ['morning'], memo: str(f.memo, 60) },
       ketsuatsu: { start: parseISO(b.start) ? b.start : '', days: pick(Number(b.days), [14, 28], 14), twice: bool(b.twice, false) },
       credit: bool(d.credit, true),
     };
@@ -388,7 +395,7 @@
   }
 
   var api = {
-    WEEK: WEEK, pad2: pad2, esc: esc, parseISO: parseISO, toISO: toISO, addDays: addDays, dayRows: dayRows, reiwaYear: reiwaYear,
+    WEEK: WEEK, pad2: pad2, esc: esc, parseISO: parseISO, toISO: toISO, addDays: addDays, dayRows: dayRows, rowCount: rowCount, reiwaYear: reiwaYear,
     kanjiNum: kanjiNum, shakyoDate: shakyoDate, clockParts: clockParts, SHAKYO_SIZES: SHAKYO_SIZES, shakyoLayout: shakyoLayout, looksLikePassword: looksLikePassword,
     encodeShare: encodeShare, decodeShare: decodeShare,
     normShakyo: normShakyo, normReizoko: normReizoko, normDaicho: normDaicho, normTejun: normTejun, viewTejun: viewTejun, normTokei: normTokei, normNotore: normNotore, normKigo: normKigo,

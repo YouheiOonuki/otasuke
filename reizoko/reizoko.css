@@ -37,6 +37,7 @@
 
 /* 服薬・血圧の表 */
 .cal td, .cal th { text-align: center; vertical-align: middle; }
+.cal.month td, .cal.month th { line-height: 1.2; }   /* 29〜31 行: 行の高さが字の行間で広がらず、紙の下の余白を残す */
 .cal .dt { font-weight: 700; }
 .cal .wk-0 { text-decoration: underline; }
 .cal .blankdate { color: #000; }
