@@ -35,7 +35,7 @@
       fukuyaku: saved.fukuyaku, ketsuatsu: saved.ketsuatsu,
     };
     // 開始日・日数は種類ごとに持つ（服薬は 1 週間、血圧は 2 週間から）
-    if (kind === 'fukuyaku') d.fukuyaku = { start: $('start').value, days: Number(radio('days')), times: times, memo: $('f-memo').value };
+    if (kind === 'fukuyaku') d.fukuyaku = { start: $('start').value, days: radio('days'), times: times, memo: $('f-memo').value };
     else d.fukuyaku = Object.assign({}, saved.fukuyaku, { times: times, memo: $('f-memo').value });
     if (kind === 'ketsuatsu') d.ketsuatsu = { start: $('start').value, days: Number(radio('days')), twice: $('twice').checked };
     else d.ketsuatsu = Object.assign({}, saved.ketsuatsu, { twice: $('twice').checked });
@@ -114,14 +114,14 @@
   }
   function fukuyakuSheet(d) {
     var f = d.fukuyaku;
-    var rows = Calc.dayRows(f.start, f.days);
+    var rows = Calc.dayRows(f.start, Calc.rowCount(f.start, f.days));
     var tableH = 297 - 24 - 38;                 // 見出し・名前・メモの分を引いた高さ（mm）
-    var rh = tableH / (rows.length + 1);
+    var rh = tableH / Math.max(rows.length + 1, 8);   // 行が 7 より少ない月末でも、1 週間の時より高くしない
     var fs = Math.max(11, Math.min(24, rh * 0.95));
     var times = Calc.TIMINGS.filter(function (t) { return f.times.indexOf(t) >= 0; });
     var html = '<div class="pz"><h2>おくすりカレンダー</h2>' + who(d) +
       '<p class="note">' + (f.memo ? esc(f.memo) : 'くすり・メモ：') + '</p>' +
-      '<table class="cal"><colgroup><col style="width:24mm"><col style="width:16mm">' + times.map(function () { return '<col>'; }).join('') + '</colgroup>' +
+      '<table class="cal' + (rows.length > 28 ? ' month' : '') + '"><colgroup><col style="width:24mm"><col style="width:16mm">' + times.map(function () { return '<col>'; }).join('') + '</colgroup>' +
       '<thead><tr style="height:' + rh + 'mm"><th>日</th><th>曜</th>' + times.map(function (t) { return '<th style="font-size:' + Math.min(16, fs) + 'pt">' + TIME_LABEL[t] + '</th>'; }).join('') + '</tr></thead><tbody>' +
       rows.map(function (r) { return '<tr style="height:' + rh + 'mm">' + dateCell(r, fs) + times.map(function () { return '<td></td>'; }).join('') + '</tr>'; }).join('') +
       '</tbody></table><p class="foot">飲んだら ○ をつける。</p></div>';

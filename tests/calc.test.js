@@ -12,6 +12,23 @@ test('dayRows: 開始日から n 日（月末・うるう年をまたぐ）、�
   assert.equal(Calc.parseISO('2026-02-30'), null);
 });
 
+test('服薬カレンダーの 1 か月: はじめの日からその月の末日まで。日付が手書きなら 31 行。週の選び方と、前に残した設定は同じ', () => {
+  const span = (s) => { const r = Calc.dayRows(s, Calc.rowCount(s, 'month')); return [r.length, r[0].iso, r[r.length - 1].iso]; };
+  assert.deepEqual(span('2027-02-01'), [28, '2027-02-01', '2027-02-28']);
+  assert.deepEqual(span('2028-02-01'), [29, '2028-02-01', '2028-02-29']);
+  assert.deepEqual(span('2027-04-01'), [30, '2027-04-01', '2027-04-30']);
+  assert.deepEqual(span('2027-01-01'), [31, '2027-01-01', '2027-01-31']);
+  assert.deepEqual(span('2026-12-22'), [10, '2026-12-22', '2026-12-31']);
+  assert.deepEqual(span('2027-01-31'), [1, '2027-01-31', '2027-01-31']);
+  assert.equal(Calc.dayRows('', Calc.rowCount('', 'month')).length, 31);
+  for (const d of [7, 14, 28]) {
+    assert.equal(Calc.rowCount('2027-01-15', d), d);
+    for (const v of [d, String(d)]) assert.equal(Calc.normReizoko({ fukuyaku: { days: v } }).fukuyaku.days, d);
+  }
+  assert.equal(Calc.normReizoko({ fukuyaku: { days: 'month' } }).fukuyaku.days, 'month');
+  assert.equal(Calc.normReizoko({ ketsuatsu: { days: 'month' } }).ketsuatsu.days, 14);
+});
+
 test('clockParts: 12 時間表示は 0〜11 時（正午からは午後 0 時）、24 時間表示は午前・午後なし', () => {
   const p = (h, m, o) => Calc.clockParts(new Date(2026, 8, 25, h, m, 5), Object.assign({ reiwaStart: C.reiwa.start }, o));
   assert.deepEqual([p(0, 5).ampm, p(0, 5).time], ['午前', '0:05']);
