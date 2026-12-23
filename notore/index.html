@@ -88,10 +88,10 @@
         <span id="pages-note" aria-live="polite"></span>
       </div>
 
-      <section class="print-host" aria-label="見本">
-        <h2 class="preview-cap">見本（1 枚め）</h2>
+      <section class="print-host" aria-label="プレビュー">
+        <h2 class="preview-cap">プレビュー（1 枚め）</h2>
         <div class="sheets-wrap" id="wrap"><div class="sheets" id="sheets"></div></div>
-        <p class="no-print"><button type="button" id="show-all" class="btn" aria-expanded="false">すべての見本と答えを見る</button></p>
+        <p class="no-print"><button type="button" id="show-all" class="btn" aria-expanded="false">すべてのページと答えを表示</button></p>
       </section>
 
       <details class="card opt" id="opt-more">
@@ -139,10 +139,10 @@
       <summary>入力の保存・書き出し</summary>
       <p class="small">入力内容はこの端末のブラウザ（localStorage、キー <code>otasuke_notore</code>）にだけ保存され、外部には送信されません。書き出し・読み込みはこの画面のボタンから。</p>
       <div class="btn-row">
-        <button type="button" id="share" class="btn">同じプリントを開くリンクをコピー</button>
+        <button type="button" id="share" class="btn">このプリントのリンクをコピー</button>
         <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
         <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="otasuke_notore">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="otasuke_notore">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
       <p class="small">リンクには名前は入りません。</p>
       <input type="file" id="backup-file" accept=".json,application/json" hidden>

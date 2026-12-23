@@ -128,7 +128,7 @@
       checked: CHECKED,
     },
 
-    // --- 「このメール・SMS は本物？」（honmono/） ---
+    // --- 「詐欺メール・SMS の確認」（honmono/） ---
     // 公式のドメインは、各社・各機関の公式サイトをその日に開いて、そのドメインで本人のサイトが出ることを確かめたもの。
     // note は公式の注意喚起のページに書いてあること（書いてある社だけ）。ここに無い会社は「確かめたドメインの一覧に無い」とだけ出す
     // words: 文に出てくる名前（大文字と小文字は区別しない。wordsRe は語の区切りつきで探す短い名前）
@@ -180,9 +180,9 @@
           note: '楽天グループは、サービスによっていろいろなドメインからメールを送っていると案内しています（公式でも rakuten.co.jp ではないことがあります）。',
           src: '楽天グループ「楽天グループにおけるなりすまし・フィッシングメール対策について」', url: 'https://corp.rakuten.co.jp/security/anti-fraud/' },
         { id: 'rakutencard', name: '楽天カード', parents: ['rakuten'], domains: ['rakuten-card.co.jp', 'rakuten-card.jp'], words: ['楽天カード', 'rakuten-card'], tokens: ['rakuten-card', 'rakutencard'], noteOf: 'rakuten',
-          src: '楽天カード（問い合わせの頁は rakuten-card.jp）', url: 'https://www.rakuten-card.co.jp/', checked: '2026-12-22' },
+          src: '楽天カード（問い合わせのページは rakuten-card.jp）', url: 'https://www.rakuten-card.co.jp/', checked: '2026-12-22' },
         { id: 'rakutenbank', name: '楽天銀行', parents: ['rakuten'], domains: ['rakuten-bank.co.jp', 'rakuten-bank.net'], words: ['楽天銀行', 'rakuten-bank'], tokens: ['rakuten-bank', 'rakutenbank'], noteOf: 'rakuten',
-          src: '楽天銀行（よくあるご質問の頁は rakuten-bank.net）', url: 'https://www.rakuten-bank.co.jp/', checked: '2026-12-22' },
+          src: '楽天銀行（よくあるご質問のページは rakuten-bank.net）', url: 'https://www.rakuten-bank.co.jp/', checked: '2026-12-22' },
         { id: 'rakutensec', name: '楽天証券', parents: ['rakuten'], domains: ['rakuten-sec.co.jp', 'rakuten-sec.net'], words: ['楽天証券', 'rakuten-sec.'], tokens: ['rakuten-sec', 'rakutensec'], bounded: true, noteOf: 'rakuten',
           src: '楽天証券（トウシルは rakuten-sec.net）', url: 'https://www.rakuten-sec.co.jp/', checked: '2026-12-22' },
         { id: 'rakutenlife', name: '楽天生命', parents: ['rakuten'], domains: ['rakuten-life.co.jp'], words: ['楽天生命', 'rakuten-life'], tokens: ['rakuten-life', 'rakutenlife'], noteOf: 'rakuten',

@@ -51,7 +51,7 @@
 .nt-cal .sun { font-weight: 700; }
 .nt-cal th.sun, .nt-cal th.sat { text-decoration: underline; }
 
-/* 見本: 画面では 1 枚めだけ。「すべての見本を見る」で残りも。印刷ではすべて */
+/* 見本: 画面では 1 枚めだけ。「すべてのページを表示」で残りも。印刷ではすべて */
 .sheets-wrap:not(.all) .nt-more { display: none; }
 .hidden-kind { display: none !important; }
 @media print {

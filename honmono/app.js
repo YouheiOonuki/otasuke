@@ -1,5 +1,5 @@
 // ===========================
-// 「このメール・SMS は本物？」— 画面の制御。読み解きは check.js、公式のドメインと出典は constants.js
+// 「詐欺メール・SMS の確認」— 画面の制御。読み解きは check.js、公式のドメインと出典は constants.js
 // 貼った文はブラウザに保存しない・送信しない・リンクを開かない
 // ===========================
 (function () {
@@ -9,7 +9,7 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-  // ホスト名を「左の部分（薄く）＋持ち主の単位（太く）」で見せる
+  // ホスト名を「左の部分（薄く）＋登録ドメイン（太く）」で見せる
   function hostHtml(l) {
     if (!l.registrableShown) return '<span class="reg">' + esc(l.hostShown) + '</span>';
     return (l.subShown ? '<span class="sub">' + esc(l.subShown) + '.</span>' : '') + '<span class="reg">' + esc(l.registrableShown) + '</span>';
@@ -18,10 +18,10 @@
   function itemHtml(l) {
     var h = '<li class="item' + (l.points.length ? ' has-points' : '') + '">';
     h += '<p class="host">' + hostHtml(l) + '</p>';
-    if (l.registrableShown) h += '<p class="owner">持ち主の単位: <strong>' + esc(l.registrableShown) + '</strong>' + (l.registrableShown !== l.registrable ? '（' + esc(l.registrable) + '）' : '') + '</p>';
+    if (l.registrableShown) h += '<p class="owner">登録ドメイン: <strong>' + esc(l.registrableShown) + '</strong>' + (l.registrableShown !== l.registrable ? '（' + esc(l.registrable) + '）' : '') + '</p>';
     if (l.points.length) h += '<ul class="points">' + l.points.map(function (p) { return '<li>' + esc(p.msg) + '</li>'; }).join('') + '</ul>';
     if (l.infos.length) h += '<ul class="infos">' + l.infos.map(function (p) { return '<li>' + esc(p.msg) + '</li>'; }).join('') + '</ul>';
-    if (!l.points.length && !l.official) h += '<p class="small">この画面で見つけた確認すべき点はありません。持ち主の単位が、知っている会社のものか確かめてください。</p>';
+    if (!l.points.length && !l.official) h += '<p class="small">この画面で見つけた確認すべき点はありません。登録ドメインが、知っている会社のものか確かめてください。</p>';
     return h + '</li>';
   }
 

@@ -1,8 +1,8 @@
 // ===========================
-// 「このメール・SMS は本物？」 — 貼った文から URL・メールアドレス・電話番号を拾い、ドメインを読み解く（DOM に触らない。tests/honmono.test.js）
+// 「詐欺メール・SMS の確認」 — 貼った文から URL・メールアドレス・電話番号を拾い、ドメインを読み解く（DOM に触らない。tests/honmono.test.js）
 // ・何も送信しない。URL を開かない（fetch しない）。判定は文字の並びだけ
 // ・「安全」「本物です」とは言わない。出すのは「確認すべき点」だけ
-// ・持ち主の単位（登録ドメイン）は Public Suffix List（honmono/psl-data.js）で求める
+// ・登録ドメインは Public Suffix List（honmono/psl-data.js）で求める
 // ブラウザでは window.Honmono、Node では module.exports
 // ===========================
 (function (root) {
@@ -247,7 +247,7 @@
 
       if (isIp(ascii)) {
         r.registrable = r.registrableShown = null; r.sub = r.subShown = ''; r.suffix = '';
-        pt('ip', 'ドメイン名ではなく、数字の住所（IP アドレス）です。どこの会社のものか、この形からは分かりません。');
+        pt('ip', 'ドメイン名ではなく、IP アドレスです。どこの会社のものか、この形からは分かりません。');
         return r;
       }
       if (extra.user) pt('userinfo', '「@」より左の「' + extra.user + '」は飾りで、実際に開くのは「@」より右の ' + uni + ' です。');
@@ -339,7 +339,7 @@
           };
           brands.forEach(function (b) {
             if (hits.some(function (h) { return h.b === b; })) return;
-            if (nameInSub(b) && !childrenOf(b).some(nameInSub)) pt('brand-in-sub', '左側の「' + toUnicode(sp.sub) + '」に ' + b.name + ' の名前がありますが、ここは持ち主が自由に付けられる部分です。持ち主の単位は右端の ' + toUnicode(reg) + ' です。');
+            if (nameInSub(b) && !childrenOf(b).some(nameInSub)) pt('brand-in-sub', '左側の「' + toUnicode(sp.sub) + '」に ' + b.name + ' の名前がありますが、ここは持ち主が自由に付けられる部分です。登録ドメインは右端の ' + toUnicode(reg) + ' です。');
           });
         }
         // 名乗っている会社の公式ドメインではない

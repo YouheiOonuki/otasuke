@@ -75,7 +75,7 @@
   $('show-all').addEventListener('click', function () {
     var all = $('wrap').classList.toggle('all');
     this.setAttribute('aria-expanded', all ? 'true' : 'false');
-    this.textContent = all ? '1 枚めだけ見る' : 'すべての見本と答えを見る';
+    this.textContent = all ? '1 枚めだけ表示' : 'すべてのページと答えを表示';
     O.fitPreview($('wrap'));
   });
   $('seed-go').addEventListener('click', function () {

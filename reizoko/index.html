@@ -8,7 +8,7 @@
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/otasuke/reizoko/">
 
-  <meta property="og:title" content="冷蔵庫に貼る紙 4 種類（救急情報・服薬・血圧）｜くらしのおたすけ">
+  <meta property="og:title" content="救急情報シート・服薬カレンダー・血圧記録表を印刷｜くらしのおたすけ">
   <meta property="og:description" content="救急情報シート・服薬カレンダー・血圧記録表を A4 で。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/otasuke/reizoko/">
@@ -25,7 +25,7 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "冷蔵庫に貼る紙 4 種類",
+    "name": "救急情報シート・服薬カレンダー・血圧記録表",
     "description": "救急情報シート・服薬カレンダー・血圧記録表を A4 で印刷する。入力は端末の外に送らない。",
     "url": "https://yorozu-craft.com/otasuke/reizoko/",
     "applicationCategory": "UtilitiesApplication",
@@ -51,8 +51,8 @@
   </div>
 
   <header class="app-header">
-    <h1>冷蔵庫に貼る紙 4 種類</h1>
-    <p class="subtitle">救急情報シート・服薬カレンダー・血圧記録表・QR の紙を A4 で。</p>
+    <h1 style="word-break: keep-all; overflow-wrap: anywhere">救急情報シート・服薬カレンダー・血圧記録表</h1>
+    <p class="subtitle">冷蔵庫に貼る A4 の紙。QR の紙も作れます。</p>
   </header>
 
   <main class="app-main">
@@ -94,10 +94,10 @@
         <span id="pages-note" aria-live="polite"></span>
       </div>
 
-      <section class="print-host" aria-label="見本">
-        <h2 class="preview-cap">見本</h2>
+      <section class="print-host" aria-label="プレビュー">
+        <h2 class="preview-cap">プレビュー</h2>
         <div class="sheets-wrap" id="wrap"><div class="sheets" id="sheets"></div></div>
-        <p class="no-print"><button type="button" id="show-all" class="btn" aria-expanded="false">すべての見本を見る</button></p>
+        <p class="no-print"><button type="button" id="show-all" class="btn" aria-expanded="false">すべてのページを表示</button></p>
       </section>
 
       <details class="card opt" id="opt-kyukyu" data-for="kyukyu">
@@ -158,15 +158,15 @@
     </form>
 
     <details class="card opt no-print" id="file-box">
-      <summary>入力の保存・書き出し・消す</summary>
+      <summary>入力の保存・書き出し・削除</summary>
       <p class="small">入力内容はこの端末のブラウザ（localStorage、キー <code>otasuke_reizoko</code>）にだけ保存され、外部には送信されません。書き出し・読み込みはこの画面のボタンから。</p>
       <div class="btn-row">
-        <button type="button" id="share" class="btn">同じ形の紙を開くリンクをコピー</button>
+        <button type="button" id="share" class="btn">この用紙のリンクをコピー</button>
         <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
         <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="otasuke_reizoko">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="otasuke_reizoko">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
-      <p class="small">リンクに入るのは紙の種類と日数などの形だけです（名前・病気・薬・電話は入りません）。家族の共用の端末では、印刷のあと「入力を消す」で消します。</p>
+      <p class="small">リンクに入るのは紙の種類と日数などの形だけです（名前・病気・薬・電話は入りません）。家族の共用の端末では、印刷のあと「保存したデータをすべて削除（初期状態に戻す）」で削除します。</p>
       <input type="file" id="backup-file" accept=".json,application/json" hidden>
       <p id="backup-msg" class="small" aria-live="polite"></p>
       <p id="share-msg" class="small" aria-live="polite"></p>
@@ -180,7 +180,7 @@
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
         <li><a href="../">くらしのおたすけ</a></li>
-        <li><a href="./" aria-current="page">冷蔵庫に貼る紙</a></li>
+        <li><a href="./" aria-current="page">救急情報シート・服薬カレンダー・血圧記録表</a></li>
         <li><a href="./guide.html">使い方</a></li>
         <li><a href="../../about.html">運営者情報</a></li>
         <li><a href="../../privacy-policy.html">プライバシーポリシー</a></li>

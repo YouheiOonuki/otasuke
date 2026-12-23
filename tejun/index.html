@@ -87,8 +87,8 @@
         <span id="pages-note" aria-live="polite"></span>
       </div>
 
-      <section class="print-host" aria-label="見本">
-        <h2 class="preview-cap">見本</h2>
+      <section class="print-host" aria-label="プレビュー">
+        <h2 class="preview-cap">プレビュー</h2>
         <div class="sheets-wrap" id="wrap"><div class="sheets" id="sheets"></div></div>
       </section>
 
@@ -125,10 +125,10 @@
       <summary>入力の保存・書き出し・共有</summary>
       <p class="small">入力内容はこの端末のブラウザ（localStorage、キー <code>otasuke_tejun</code>）にだけ保存され、外部には送信されません。書き出し・読み込みはこの画面のボタンから。</p>
       <div class="btn-row">
-        <button type="button" id="share" class="btn">題と手順を開くリンクをコピー</button>
+        <button type="button" id="share" class="btn">この手順のリンクをコピー</button>
         <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
         <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="otasuke_tejun">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="otasuke_tejun">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
       <p class="small">リンクには題と手順の文だけが入ります（電話番号と写真は入りません）。兄弟で同じカードを作るときに。</p>
       <input type="file" id="backup-file" accept=".json,application/json" hidden>

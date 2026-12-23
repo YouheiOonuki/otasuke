@@ -1,4 +1,4 @@
-// 「このメール・SMS は本物？」のテスト: punycode・Public Suffix List・似せた綴り・名乗りとリンク先のずれ・「安全」と言わないこと・送信しないこと
+// 「詐欺メール・SMS の確認」のテスト: punycode・Public Suffix List・似せた綴り・名乗りとリンク先のずれ・「安全」と言わないこと・送信しないこと
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -21,7 +21,7 @@ test('punycode の復号は Node（WHATWG URL）と同じ結果', () => {
   assert.equal(H.toAscii('ＡＭＡＺＯＮ.co.jp'), 'amazon.co.jp');   // 全角はブラウザと同じく英数字に直る
 });
 
-test('Public Suffix List: 持ち主の単位（登録ドメイン）', () => {
+test('Public Suffix List: 登録ドメイン', () => {
   const cases = [
     ['www.amazon.co.jp', 'amazon.co.jp', 'co.jp'],
     ['kuronekoyamato.co.jp.redelivery.example.com', 'example.com', 'com'],
