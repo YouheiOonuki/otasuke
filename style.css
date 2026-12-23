@@ -217,7 +217,7 @@ details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margi
    =========================== */
 .preview-cap { font-size: 0.95rem; font-weight: normal; color: var(--muted); margin: var(--sp-1) 0; }  /* 見出し（h2）。段 3 で p から変えた */
 .sheets-wrap { overflow: hidden; margin-bottom: var(--sp-4); }
-.print-host > p.no-print { margin-bottom: var(--sp-4); }   /* 「すべての見本を見る」と下の「くわしい設定」の間（押す所の間。Q-475） */
+.print-host > p.no-print { margin-bottom: var(--sp-4); }   /* 「すべてのページを表示」と下の「くわしい設定」の間（押す所の間。Q-475） */
 .sheets { transform-origin: 0 0; width: max-content; }
 .sheet {
   position: relative; width: 210mm; height: 297mm; overflow: hidden;

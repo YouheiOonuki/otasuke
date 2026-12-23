@@ -1,5 +1,5 @@
 // ===========================
-// 冷蔵庫に貼る紙 4 種類（救急情報シートと貼り紙・服薬カレンダー・血圧記録表・QR の紙）— 画面の制御
+// 救急情報シート・服薬カレンダー・血圧記録表（救急情報シートと貼り紙・服薬カレンダー・血圧記録表・QR の紙）— 画面の制御
 // 救急情報シートの欄は自治体の記入用紙（constants.js の kyukyu）から。医療の助言は書かない
 // ===========================
 (function () {
@@ -251,7 +251,7 @@
   $('show-all').addEventListener('click', function () {
     var all = $('wrap').classList.toggle('all');
     this.setAttribute('aria-expanded', all ? 'true' : 'false');
-    this.textContent = all ? '1 枚めだけ見る' : 'すべての見本を見る';
+    this.textContent = all ? '1 枚めだけ表示' : 'すべてのページを表示';
     O.fitPreview($('wrap'));
   });
 

@@ -89,7 +89,7 @@
     if (ev === 'ended' || ev === 'error') return { state: 'idle', action: null };
     return { state: state, action: null };
   }
-  var SPEAK_LABEL = { idle: '🔊 読んでもらう', playing: '■ 止める' };
+  var SPEAK_LABEL = { idle: '🔊 読んでもらう', playing: '■ 停止' };
   var api = { MAX_SIDE: MAX_SIDE, LANGS: LANGS, fitSize: fitSize, YOMI: YOMI, fixYomi: fixYomi, fromResult: fromResult, SPEAK: SPEAK, RATE: RATE, pickVoice: pickVoice, speechText: speechText, stripJaParens: stripJaParens, speechParts: speechParts, speakStep: speakStep, SPEAK_LABEL: SPEAK_LABEL };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.YFlow = api;

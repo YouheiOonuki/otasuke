@@ -125,13 +125,11 @@ test('流れる紙の枚数を画面の「A4 縦 n 枚」に使い、ほかの�
   assert.match(js, /querySelectorAll\('\.pz > table tr, \.pz > \.kq-last'\)/);
 });
 
-// Q-2258: 見出しと一覧の「n 種類」は、画面で選べる紙の種類の数
-test('「冷蔵庫に貼る紙 n 種類」の n は、画面で選べる種類の数と同じ', () => {
-  const kinds = [...read('reizoko/index.html').matchAll(/name="kind" value="(\w+)"/g)].length;
-  assert.ok(kinds > 0);
-  for (const f of ['index.html', 'print/index.html', 'reizoko/index.html', 'reizoko/app.js', 'README.md']) {
-    const ns = [...read(f).matchAll(/冷蔵庫に貼る紙 (\d+) (枚|種類)/g)];
-    assert.ok(ns.length > 0, f + ' に数が無い');
-    for (const n of ns) assert.equal(n[1] + n[2], kinds + '種類', f);
-  }
+// 題は紙の名前そのもの: 画面で選べる 3 つの表の名前が題に並び、一覧・印刷の一覧・README でも同じ字
+test('紙の題「救急情報シート・服薬カレンダー・血圧記録表」は、画面・一覧・印刷の一覧・README で同じ', () => {
+  const NAME = '救急情報シート・服薬カレンダー・血圧記録表';
+  assert.match(read('reizoko/index.html'), new RegExp('<h1[^>]*>' + NAME + '</h1>'));
+  assert.match(read('reizoko/index.html'), new RegExp('"name": "' + NAME + '"'));
+  for (const f of ['index.html', 'print/index.html']) assert.match(read(f), new RegExp('reizoko/"><span class="t">' + NAME + '</span>'), f);
+  assert.ok(read('README.md').includes('| `reizoko/` ' + NAME + ' |'));
 });

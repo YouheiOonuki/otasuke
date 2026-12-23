@@ -82,10 +82,10 @@
         <span id="pages-note" aria-live="polite"></span>
       </div>
 
-      <section class="print-host" id="preview" aria-label="見本">
-        <h2 class="preview-cap">見本（1 枚め）</h2>
+      <section class="print-host" id="preview" aria-label="プレビュー">
+        <h2 class="preview-cap">プレビュー（1 枚め）</h2>
         <div class="sheets-wrap" id="wrap"><div class="sheets" id="sheets"></div></div>
-        <p class="no-print"><button type="button" id="show-all" class="btn" aria-expanded="false">すべての見本を見る</button></p>
+        <p class="no-print"><button type="button" id="show-all" class="btn" aria-expanded="false">すべてのページを表示</button></p>
       </section>
 
       <details class="card opt" id="opt-more">
@@ -120,10 +120,10 @@
       <summary>入力の保存・書き出し</summary>
       <p class="small">入力内容はこの端末のブラウザ（localStorage、キー <code>otasuke_kigo</code>）にだけ保存され、外部には送信されません。書き出し・読み込みはこの画面のボタンから。</p>
       <div class="btn-row">
-        <button type="button" id="share" class="btn">同じ一覧を開くリンクをコピー</button>
+        <button type="button" id="share" class="btn">この一覧のリンクをコピー</button>
         <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
         <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="otasuke_kigo">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="otasuke_kigo">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
       <input type="file" id="backup-file" accept=".json,application/json" hidden>
       <p id="backup-msg" class="small" aria-live="polite"></p>

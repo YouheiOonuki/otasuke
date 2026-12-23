@@ -60,7 +60,7 @@
       <div class="person-row">
         <label for="person">だれの記録</label>
         <select id="person"></select>
-        <button type="button" id="add-person" class="btn">人を足す</button>
+        <button type="button" id="add-person" class="btn">人を追加</button>
       </div>
       <details class="opt" id="opt-person">
         <summary>名前と性別: <span class="opt-state"></span></summary>
@@ -76,7 +76,7 @@
             <label><input type="radio" name="sex" value="" checked> 選ばない</label>
           </div>
         </div>
-        <div class="btn-row"><button type="button" id="del-person" class="btn">この人の記録をすべて消す</button></div>
+        <div class="btn-row"><button type="button" id="del-person" class="btn">この人の記録をすべて削除</button></div>
       </details>
     </div>
 
@@ -124,12 +124,12 @@
     </details>
 
     <section class="print-host" id="print-host" aria-label="印刷する紙" hidden>
-      <h2 class="preview-cap">印刷の見本</h2>
+      <h2 class="preview-cap">印刷プレビュー</h2>
       <div class="sheets-wrap" id="wrap"><div class="sheets" id="sheets"></div></div>
     </section>
 
     <details class="card opt no-print" id="file-box">
-      <summary>入力の保存・書き出し・消す</summary>
+      <summary>入力の保存・書き出し・削除</summary>
       <p class="small">入力内容はこの端末のブラウザ（localStorage、キー <code>otasuke_kenshin</code>）にだけ保存され、外部には送信されません。書き出し・読み込み・消去はこの画面のボタンから。</p>
       <div class="btn-row">
         <button type="button" id="csv-export" class="btn">CSV に書き出す</button>
@@ -139,7 +139,7 @@
       <div class="btn-row">
         <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
         <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="otasuke_kenshin">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="otasuke_kenshin">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
       <input type="file" id="csv-file" accept=".csv,text/csv" hidden>
       <input type="file" id="backup-file" accept=".json,application/json" hidden>

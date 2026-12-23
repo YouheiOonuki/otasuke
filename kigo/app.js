@@ -83,7 +83,7 @@
   $('show-all').addEventListener('click', function () {
     var all = $('wrap').classList.toggle('all');
     this.setAttribute('aria-expanded', all ? 'true' : 'false');
-    this.textContent = all ? '1 枚めだけ見る' : 'すべての見本を見る';
+    this.textContent = all ? '1 枚めだけ表示' : 'すべてのページを表示';
     O.fitPreview($('wrap'));
   });
 

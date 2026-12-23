@@ -1,4 +1,4 @@
-/* このメール・SMS は本物？ */
+/* 詐欺メール・SMS の確認 */
 #text { font-size: 1rem; min-height: 8rem; word-break: break-all; }
 .result .always { margin-bottom: 0.8rem; padding: 0.6rem 0.8rem; border: 2px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); }
 .result .summary { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem; }

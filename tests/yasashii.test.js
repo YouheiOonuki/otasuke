@@ -61,7 +61,7 @@ test('読み上げ（K165、D515）: 押すと読む → 読んでいる間に�
   assert.deepEqual(YFlow.speakStep('playing', 'press'), { state: 'idle', action: 'stop' }, '読んでいる間に押すと止める');
   assert.deepEqual(YFlow.speakStep('playing', 'ended'), { state: 'idle', action: null });
   assert.deepEqual(YFlow.speakStep('playing', 'error'), { state: 'idle', action: null });
-  assert.deepEqual(YFlow.SPEAK_LABEL, { idle: '🔊 読んでもらう', playing: '■ 止める' });
+  assert.deepEqual(YFlow.SPEAK_LABEL, { idle: '🔊 読んでもらう', playing: '■ 停止' });
   assert.deepEqual(Object.keys(YFlow.SPEAK), ['ja', 'en', 'zh', 'vi', 'pt'], '5 言語とも、端末に声があれば読む');
   assert.deepEqual(YFlow.RATE, { normal: 1, slow: 0.75 });
 });
