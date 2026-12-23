@@ -112,6 +112,43 @@ test('今日の季語: 今の季節の語から選ぶ。1/1〜1/7 は新年の�
   for (const r of ny.pick) assert.equal(r[0], '新年');
 });
 
+test('今日の季語: 日の決まった語は、その日にだけ出る（2026〜2031 年の全部の日）', () => {
+  // 正しい日は、作りの表とは別にここに書く。旧暦の 2 つは国立天文台 暦Wiki の表の値
+  const only = {
+    雛祭: '03-03', 鯉幟: '05-05', 柏餅: '05-05', クリスマス: '12-25', 大晦日: '12-31', 年越: '12-31', 除夜の鐘: '12-31', 元日: '01-01', 初日: '01-01', 七草: '01-07',
+    冬至: { 2026: '12-22', 2027: '12-22', 2028: '12-21', 2029: '12-21', 2030: '12-22', 2031: '12-22' }, 母の日: { 2026: '05-10', 2027: '05-09', 2028: '05-14', 2029: '05-13', 2030: '05-12', 2031: '05-11' },
+    七夕: { 2026: '08-19', 2027: '08-08', 2028: '08-26', 2029: '08-16', 2030: '08-05', 2031: '08-24' }, 名月: { 2026: '09-25', 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12', 2031: '10-01' },
+  };
+  only.柚子湯 = only.冬至; only.月見 = only.名月;
+  const span = { 初詣: ['01-01', '01-07'], 盆踊: ['08-13', '08-16'], 餅搗き: ['12-20', '12-30'], 入学: ['04-01', '04-15'], 卒業: ['03-01', '03-31'], 夏休み: ['07-20', '08-31'], 梅雨: ['06-05', '07-20'], 曼珠沙華: ['09-15', '10-05'], 桜: ['03-20', '04-30'], 紅葉: ['10-10', '11-30'] };
+  const last = {}, first = {};
+  for (let t = Date.parse('2026-01-01'); t < Date.parse('2032-01-01'); t += 864e5) {
+    const iso = new Date(t).toISOString().slice(0, 10), md = iso.slice(5), pick = Sheet.today(iso, DATA, KNOWN).pick;
+    assert.equal(new Set(pick.map((r) => r[1])).size, 4, iso);
+    for (const [, w] of pick) {
+      const o = only[w] && (only[w][iso.slice(0, 4)] || only[w]);
+      if (o) assert.equal(md, o, w + ' ' + iso);
+      if (span[w]) assert.ok(md >= span[w][0] && md <= span[w][1], w + ' ' + iso);
+    }
+    const w = pick[0][1];
+    if (last[w]) assert.ok((t - last[w]) / 864e5 >= 7, `${w} が ${(t - last[w]) / 864e5} 日でまた出た ${iso}`);
+    last[w] = t; first[iso] = w;
+  }
+  for (const [d, w] of [['2026-03-03', '雛祭'], ['2026-08-19', '七夕'], ['2027-05-09', '母の日'], ['2027-01-07', '七草'], ['2028-12-25', 'クリスマス']]) assert.equal(first[d], w, d);
+  assert.ok(['冬至', '柚子湯'].includes(first['2026-12-22'])); assert.ok(['名月', '月見'].includes(first['2027-09-15']));
+});
+
+test('出してよい日の表: 語は全部が一覧に在り、端は節気の名か MM-DD。旧暦の表の外の年は出さない', () => {
+  const words = new Set(DATA.map((r) => r[1]));
+  for (const [w, r] of Object.entries(Sheet.DAYS)) {
+    assert.ok(words.has(w), w);
+    for (const x of r) if (x) assert.match(Sheet.dayOf(x, 2026, KNOWN), /^\d\d-\d\d$/, w + ' ' + x);
+  }
+  assert.equal(Sheet.dayOf('十五夜', 2050, KNOWN), '09-30'); assert.equal(Sheet.dayOf('七夕', 2050, KNOWN), '08-23');
+  assert.equal(Sheet.dayOf('十五夜', 2051, KNOWN), null); assert.equal(Sheet.dayOf('七夕', 2025, KNOWN), null);
+  assert.equal(Sheet.today('2051-09-20', DATA, KNOWN).season, '秋');
+});
+
 test('印刷の枚数: 説明つきの表は 1 枚 18 語（大きい字 12 語）、季語だけは 1 季節 1 枚', () => {
   const base = { form: 'table', yomi: true, size: 'normal', credit: true };
   const count = (s) => DATA.filter((r) => r[0] === s).length;

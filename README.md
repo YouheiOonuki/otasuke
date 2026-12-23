@@ -84,6 +84,8 @@ node tools/honmono/build-psl.cjs tools/honmono/work/public_suffix_list.dat
 
 `kigo/kigo-data.js` は手で直さない。`tools/kigo/kigo.tsv`（季節|季語|読み|自作の説明|コトバンクで引く見出し）を直して、`python3 tools/kigo/build-kigo.py` を走らせる。語ごとにコトバンクの「デジタル大辞泉」「精選版 日本国語大辞典」の季語の印を読み、どちらかの最初の印が季節と同じでなければ止まる。確認の記録は `tools/kigo/verified.json`。説明は自分で書く（辞書・歳時記の文と例句は写さない）。
 
+日の決まった語（冬至・クリスマスなど）と、時期のある語（桜・梅雨など）は、`kigo/sheet.js` の `DAYS` に「今日の季語に出してよい日」を持つ。語を足したら、ここにも要るかを見る。旧暦で動く日（七夕・十五夜）は同じファイルの表（国立天文台 暦Wiki、2050 年まで）。
+
 ## 保守
 
 | 時期 | 確認すること | 直す場所 |
