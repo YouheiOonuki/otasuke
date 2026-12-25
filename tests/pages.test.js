@@ -124,3 +124,8 @@ test('出典のリンクは上下に 4 px ずつあけ、幅を 44 px 以上に�
   const guides = FILES.map(rel).filter((f) => /\/guide\.html$/.test(f) && fs.readFileSync(path.join(ROOT, f), 'utf8').includes('<ul class="src">'));
   assert.equal(guides.length, 9, guides.join(', '));
 });
+
+test('日付の欄: 続けて 8 桁打てるように max が在る（無いと年が 6 桁になる）', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'reizoko', 'index.html'), 'utf8');
+  assert.match(html, /<input type="date" id="start" max="2099-12-31">/);
+});
