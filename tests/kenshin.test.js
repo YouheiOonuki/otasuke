@@ -305,7 +305,7 @@ test('画面と紙に「異常」「正常」・医療の NG 語・判定の文�
 
 test('定型文「医療の検査ではありません」が結果（#result-card）より前にあり、印刷する紙にも入る', () => {
   const html = read('kenshin/index.html');
-  const at = html.indexOf('これは健診の結果を並べて見る道具で、医療の検査ではありません。');
+  const at = html.indexOf('これは健診の結果を並べて見るツールで、医療の検査ではありません。');
   assert.ok(at > 0 && at < html.search(/\sid="result-card"/));
   assert.ok(html.indexOf('このページは広告なし・登録なし・入力は端末の外に出ません。') < at);
   assert.match(read('kenshin/app.js'), /医療の検査ではありません。/);
