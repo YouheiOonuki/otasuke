@@ -243,7 +243,7 @@
     var sexTxt = p.sex ? '（' + V.SEX[p.sex] + '）' : '';
     var html = '<div class="sheet kenshin-sheet"><div class="pin">' +
       '<h2>' + esc(p.name ? p.name + ' さんの' : '') + '健診結果の推移' + esc(sexTxt) + '<small>' + years[0] + '〜' + years[1] + '年・' + p.records.length + ' 回</small></h2>' +
-      '<p class="pnote">これは健診の結果を並べて見る道具で、医療の検査ではありません。気になるときは、健診を受けた所か、かかりつけの医師へ。</p>' +
+      '<p class="pnote">これは健診の結果を並べて見るツールで、医療の検査ではありません。気になるときは、健診を受けた所か、かかりつけの医師へ。</p>' +
       '<p class="plegend">' + lineSwatch('guide') + '保健指導判定値　' + lineSwatch('refer') + '受診勧奨判定値　' + lineSwatch('strat') + '内臓脂肪蓄積のリスク判定　○ 随時の採血</p>' +
       '<div class="pgrid">' + cells + '</div>' +
       '<p class="psrc">線の値: ' + esc(S.table.title) + '、' + esc(S.strat.title) + '。確認 ' + esc(V.CHECKED) + '。eGFR の値の＊は資料のまま。BMI は身長と体重から計算。</p>' +

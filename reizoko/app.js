@@ -170,7 +170,7 @@
     return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
   }
   function qrSheet(d) {
-    return sheet('<div class="pz qr"><h2>スマホをかざして使う 4 つの道具</h2>' +
+    return sheet('<div class="pz qr"><h2>スマホをかざして使う 4 つのツール</h2>' +
       '<p class="qr-lead">スマホのカメラを四角に向けると、ページが開きます。無料・登録なし。</p><div class="qr-grid">' +
       QR_ITEMS.map(function (it) { return '<div class="qr-box"><div class="qr-code">' + qrSvg(it.url) + '</div><p class="qr-name">' + esc(it.name) + '</p><p class="qr-say">' + it.say + '</p></div>'; }).join('') +
       '</div><p class="qr-foot">冷蔵庫や電話のそばに貼っておくと便利です</p></div>', d);

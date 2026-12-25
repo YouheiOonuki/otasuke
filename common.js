@@ -97,7 +97,7 @@
       a.download = Calc.backupFileName(TOOL);
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      msg.textContent = 'ファイルに書き出しました（くらしのおたすけのすべての道具の入力をまとめて）。機種変更のときは、このファイルを新しい端末に移して「ファイルから読み込む」を押してください。';
+      msg.textContent = 'ファイルに書き出しました（くらしのおたすけのすべてのツールの入力をまとめて）。機種変更のときは、このファイルを新しい端末に移して「ファイルから読み込む」を押してください。';
     });
     $('backup-import').addEventListener('click', function () { $('backup-file').click(); });
     $('backup-file').addEventListener('change', function () {
@@ -109,7 +109,7 @@
         var r = Calc.parseBackup(text, TOOL, []);
         if (!r.ok) { msg.textContent = r.error; return; }
         var keys = KEYS.filter(function (k) { return r.data[k] && typeof r.data[k] === 'object'; });
-        if (!keys.length) { msg.textContent = 'ファイルの中身が足りないため読み込めません。この道具の「ファイルに書き出す」で保存したファイルを選んでください。'; return; }
+        if (!keys.length) { msg.textContent = 'ファイルの中身が足りないため読み込めません。このツールの「ファイルに書き出す」で保存したファイルを選んでください。'; return; }
         if (!window.confirm('ファイルの内容で、この端末に保存している入力を置き換えます。よろしいですか？')) return;
         keys.forEach(function (k) { store.set(k, NORM[k](r.data[k])); });
         if (o.afterImport) o.afterImport();
